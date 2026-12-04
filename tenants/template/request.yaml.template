@@ -6,10 +6,15 @@ owners:
   support_contact: REQUIRED_CONTACT
 stream:
   topic: REQUIRED_TOPIC
+  partitions: 1
   retention_hours: 6
   maximum_value_bytes: 2097152
+  expected_peak_bytes_per_second: REQUIRED_BYTES_PER_SECOND
   expected_daily_original_value_bytes: REQUIRED_BYTES_OR_EXPLORATORY_ENVELOPE
   activity_and_overlap: unknown until agreed; no inferred peak
+quotas:
+  producer_bytes_per_second: 65536
+  consumer_bytes_per_second: 262144
 schema:
   artifact: REQUIRED_ARTIFACT
   format: AVRO
