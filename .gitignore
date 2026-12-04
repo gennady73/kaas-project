@@ -1,0 +1,2 @@
+examples/orders-warehouse/orders-warehouse
+*.kubeconfig

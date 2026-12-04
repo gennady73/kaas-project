@@ -1,0 +1,17 @@
+tenant: REQUIRED_TEAM
+owners:
+  producer: REQUIRED_OWNER
+  consumer: REQUIRED_OWNER
+  schema: REQUIRED_DOMAIN_OWNER
+  support_contact: REQUIRED_CONTACT
+stream:
+  topic: REQUIRED_TOPIC
+  retention_hours: 6
+  maximum_value_bytes: 2097152
+  expected_daily_original_value_bytes: REQUIRED_BYTES_OR_EXPLORATORY_ENVELOPE
+  activity_and_overlap: unknown until agreed; no inferred peak
+schema:
+  artifact: REQUIRED_ARTIFACT
+  format: AVRO
+  version: REQUIRED_VERSION
+  compatibility: REQUIRED_POLICY

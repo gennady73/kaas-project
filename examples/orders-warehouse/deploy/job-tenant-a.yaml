@@ -1,0 +1,232 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kaas-orders-warehouse-RUN_ID-arming
+  namespace: kaas-demo
+immutable: true
+data:
+  enabled: 'false'
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kaas-orders-warehouse-RUN_ID-runtime
+  namespace: kaas-demo
+immutable: true
+data:
+  runtime.json: "{\n  \"execution_enabled\": false,\n  \"authority\": \"\",\n  \"\
+    run_id\": \"\",\n  \"tenant\": \"a\",\n  \"bootstrap\": \"kaas-dev-kafka-bootstrap.kaas-kafka.svc:9093\"\
+    ,\n  \"topic\": \"kaas-sbx-a-events\",\n  \"group\": \"kaas-sbx-a-events-group\"\
+    ,\n  \"producer\": \"kaas-sbx-a-producer\",\n  \"consumer\": \"kaas-sbx-a-consumer\"\
+    ,\n  \"kafka_ca_file\": \"/credentials/kafka-ca/ca.crt\",\n  \"producer_password_file\"\
+    : \"/credentials/kaas-sbx-a-producer/password\",\n  \"consumer_password_file\"\
+    : \"/credentials/kaas-sbx-a-consumer/password\",\n  \"registry_api\": \"https://kaas-c5-registry-api.apps.ocp.rddgh.sandbox3088.opentlc.com/apis/registry/v3\"\
+    ,\n  \"registry_ca_file\": \"/credentials/registry-ca/ca.crt\",\n  \"orders_registry_token_file\"\
+    : \"/credentials/registry-orders/token\",\n  \"warehouse_registry_token_file\"\
+    : \"/credentials/registry-warehouse/token\",\n  \"schema\": {\n    \"group\":\
+    \ \"orders-warehouse-sandbox\",\n    \"artifact\": \"order-created\",\n    \"\
+    version\": \"1\",\n    \"canonical_schema_sha256\": \"f08db9122ec7daca094ec164403f1611af554a792779922f326ff43a36084c50\"\
+    \n  },\n  \"baseline_end_offset\": null,\n  \"baseline_committed_offset\": null,\n\
+    \  \"readiness_utc\": \"\",\n  \"exclusive_topic_and_group_approved\": false,\n\
+    \  \"state_dir\": \"/evidence/orders-warehouse\"\n}\n"
+  run-id: ''
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: kaas-orders-warehouse-RUN_ID
+  namespace: kaas-demo
+  annotations:
+    kaas.example.com/deployment-enabled: 'false'
+spec:
+  suspend: true
+  backoffLimit: 0
+  activeDeadlineSeconds: 295
+  parallelism: 1
+  completions: 1
+  template:
+    metadata:
+      labels:
+        kaas.example.com/application: orders-warehouse
+        kaas.example.com/tenant: kaas-sbx-a
+        kaas.example.com/r2-component: client
+        kaas.example.com/r2-runner: trusted
+    spec:
+      restartPolicy: Never
+      serviceAccountName: kaas-r2-harness
+      automountServiceAccountToken: false
+      hostNetwork: false
+      dnsPolicy: ClusterFirst
+      terminationGracePeriodSeconds: 0
+      nodeSelector:
+        kubernetes.io/os: linux
+        kubernetes.io/arch: amd64
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000770000
+        runAsGroup: 1000770000
+        supplementalGroups:
+        - 1000770000
+        seccompProfile:
+          type: RuntimeDefault
+        fsGroupChangePolicy: OnRootMismatch
+      initContainers:
+      - name: prepare-receipt-directory
+        image: image-registry.openshift-image-registry.svc:5000/kaas-demo/kaas-orders-warehouse@sha256:08dac328512fd6547578ff4ec92c0face4e9363b765f144ed00082cce03883f5
+        command:
+        - /bin/sh
+        - -ceu
+        args:
+        - 'test "$(cat /arming/enabled)" = true
+
+          test -d /evidence
+
+          test -w /evidence
+
+          available_kib="$(df -Pk /evidence | awk ''NR == 2 { print $4 }'')"
+
+          test "$available_kib" -ge 1024
+
+          if [ -L /evidence/orders-warehouse ]; then exit 41; fi
+
+          if [ ! -d /evidence/orders-warehouse ]; then mkdir -m 0700 /evidence/orders-warehouse;
+          fi
+
+          test -w /evidence/orders-warehouse
+
+          '
+        securityContext: &id001
+          runAsNonRoot: true
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+          seccompProfile:
+            type: RuntimeDefault
+        resources:
+          requests:
+            cpu: 10m
+            memory: 32Mi
+          limits:
+            cpu: 100m
+            memory: 64Mi
+        volumeMounts:
+        - name: arming
+          mountPath: /arming
+          readOnly: true
+        - name: evidence
+          mountPath: /evidence
+      containers:
+      - name: orders-warehouse
+        image: image-registry.openshift-image-registry.svc:5000/kaas-demo/kaas-orders-warehouse@sha256:08dac328512fd6547578ff4ec92c0face4e9363b765f144ed00082cce03883f5
+        imagePullPolicy: IfNotPresent
+        command:
+        - /bin/sh
+        - -ceu
+        - "run_id=\"$(cat /runtime/run-id)\"\ncase \"$run_id\" in \"\"|*[!a-z0-9-]*)\
+          \ echo 'STOP invalid_run_id'; exit 42;; esac\ntest \"${#run_id}\" -ge 8\n\
+          test \"${#run_id}\" -le 64\nset +e\n/opt/kaas/orders-warehouse \"$@\"\n\
+          client_rc=$?\nset -e\nbase=\"/evidence/orders-warehouse/$run_id\"\nfor name\
+          \ in journey.jsonl \"$run_id-0.warehouse.json\" \"$run_id-1.warehouse.json\"\
+          \ \"$run_id-2.warehouse.json\" \"$run_id-3.warehouse.json\"; do\n  file=\"\
+          $base/$name\"\n  if [ -L \"$file\" ]; then echo 'STOP evidence_symlink';\
+          \ exit 43; fi\n  if [ -f \"$file\" ]; then\n    size=\"$(wc -c < \"$file\"\
+          )\"\n    if [ \"$size\" -gt 65536 ]; then echo 'STOP evidence_size_limit';\
+          \ exit 44; fi\n    printf 'KAAS_EVIDENCE_FILE %s ' \"$name\"\n    base64\
+          \ -w 0 \"$file\"\n    printf '\\n'\n  fi\ndone\nprintf 'KAAS_CLIENT_EXIT\
+          \ %s\\n' \"$client_rc\"\nexit \"$client_rc\"\n"
+        - orders-warehouse-wrapper
+        args:
+        - -config
+        - /runtime/runtime.json
+        securityContext: *id001
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+        volumeMounts:
+        - name: runtime
+          mountPath: /runtime
+          readOnly: true
+        - name: kafka-ca
+          mountPath: /credentials/kafka-ca
+          readOnly: true
+        - name: registry-ca
+          mountPath: /credentials/registry-ca
+          readOnly: true
+        - name: producer
+          mountPath: /credentials/kaas-sbx-a-producer
+          readOnly: true
+        - name: consumer
+          mountPath: /credentials/kaas-sbx-a-consumer
+          readOnly: true
+        - name: registry-orders
+          mountPath: /credentials/registry-orders
+          readOnly: true
+        - name: registry-warehouse
+          mountPath: /credentials/registry-warehouse
+          readOnly: true
+        - name: evidence
+          mountPath: /evidence/orders-warehouse
+          subPath: orders-warehouse
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: arming
+        configMap:
+          name: kaas-orders-warehouse-RUN_ID-arming
+      - name: runtime
+        configMap:
+          name: kaas-orders-warehouse-RUN_ID-runtime
+      - name: kafka-ca
+        configMap:
+          name: kaas-r2-cluster-ca
+          items:
+          - key: ca.crt
+            path: ca.crt
+          defaultMode: 292
+      - name: registry-ca
+        configMap:
+          name: kaas-orders-warehouse-registry-ca
+          items:
+          - key: ca.crt
+            path: ca.crt
+          defaultMode: 292
+      - name: producer
+        secret:
+          secretName: kaas-sbx-a-producer
+          items:
+          - key: password
+            path: password
+          defaultMode: 292
+      - name: consumer
+        secret:
+          secretName: kaas-sbx-a-consumer
+          items:
+          - key: password
+            path: password
+          defaultMode: 292
+      - name: registry-orders
+        secret:
+          secretName: kaas-orders-warehouse-orders-registry-token
+          items:
+          - key: token
+            path: token
+          defaultMode: 292
+      - name: registry-warehouse
+        secret:
+          secretName: kaas-orders-warehouse-warehouse-registry-token
+          items:
+          - key: token
+            path: token
+          defaultMode: 292
+      - name: evidence
+        persistentVolumeClaim:
+          claimName: kaas-r2-native-evidence
+      - name: tmp
+        emptyDir:
+          sizeLimit: 16Mi

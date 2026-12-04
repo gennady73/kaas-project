@@ -1,0 +1,62 @@
+{
+  "status": "PROPOSED_NOT_REGISTERED",
+  "execution_enabled": false,
+  "owner_agreement_required": [
+    "Orders owner",
+    "Warehouse owner",
+    "schema/domain steward as applicable"
+  ],
+  "existing_writer_role": "c5-writer / sr-developer",
+  "existing_reader_role": "c5-reader / sr-readonly",
+  "group": {
+    "method": "POST",
+    "path": "/groups",
+    "body": {
+      "groupId": "orders-warehouse-sandbox",
+      "description": "Proposed Orders-to-Warehouse demonstration schemas"
+    }
+  },
+  "artifact": {
+    "method": "POST",
+    "path": "/groups/orders-warehouse-sandbox/artifacts",
+    "body": {
+      "artifactId": "order-created",
+      "artifactType": "AVRO",
+      "firstVersion": {
+        "version": "1",
+        "content": {
+          "content": "{\n  \"type\": \"record\",\n  \"name\": \"OrderCreated\",\n  \"namespace\": \"example.orders\",\n  \"fields\": [\n    {\n      \"name\": \"eventId\",\n      \"type\": \"string\"\n    },\n    {\n      \"name\": \"orderId\",\n      \"type\": \"string\"\n    },\n    {\n      \"name\": \"occurredAt\",\n      \"type\": \"string\"\n    }\n  ]\n}\n",
+          "contentType": "application/json"
+        }
+      }
+    }
+  },
+  "artifact_rules": [
+    {
+      "method": "POST",
+      "path": "/groups/orders-warehouse-sandbox/artifacts/order-created/rules",
+      "body": {
+        "ruleType": "VALIDITY",
+        "config": "FULL"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/groups/orders-warehouse-sandbox/artifacts/order-created/rules",
+      "body": {
+        "ruleType": "COMPATIBILITY",
+        "config": "BACKWARD"
+      }
+    }
+  ],
+  "collision_policy": "GET first; stop on existing group/artifact until owner reviews; no overwrite, DELETE, global policy or permission changes",
+  "readback": {
+    "reference": {
+      "group": "orders-warehouse-sandbox",
+      "artifact": "order-created",
+      "version": "1",
+      "canonical_schema_sha256": "f08db9122ec7daca094ec164403f1611af554a792779922f326ff43a36084c50"
+    },
+    "check": "writer and reader independently GET version 1 content; canonical content hash must match"
+  }
+}

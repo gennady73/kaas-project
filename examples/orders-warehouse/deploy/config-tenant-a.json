@@ -1,0 +1,29 @@
+{
+  "execution_enabled": false,
+  "authority": "",
+  "run_id": "",
+  "tenant": "a",
+  "bootstrap": "kaas-dev-kafka-bootstrap.kaas-kafka.svc:9093",
+  "topic": "kaas-sbx-a-events",
+  "group": "kaas-sbx-a-events-group",
+  "producer": "kaas-sbx-a-producer",
+  "consumer": "kaas-sbx-a-consumer",
+  "kafka_ca_file": "/credentials/kafka-ca/ca.crt",
+  "producer_password_file": "/credentials/kaas-sbx-a-producer/password",
+  "consumer_password_file": "/credentials/kaas-sbx-a-consumer/password",
+  "registry_api": "https://kaas-c5-registry-api.apps.ocp.rddgh.sandbox3088.opentlc.com/apis/registry/v3",
+  "registry_ca_file": "",
+  "orders_registry_token_file": "/credentials/registry-orders/token",
+  "warehouse_registry_token_file": "/credentials/registry-warehouse/token",
+  "schema": {
+    "group": "orders-warehouse-sandbox",
+    "artifact": "order-created",
+    "version": "1",
+    "canonical_schema_sha256": "f08db9122ec7daca094ec164403f1611af554a792779922f326ff43a36084c50"
+  },
+  "baseline_end_offset": null,
+  "baseline_committed_offset": null,
+  "readiness_utc": "",
+  "exclusive_topic_and_group_approved": false,
+  "state_dir": "/evidence/orders-warehouse"
+}

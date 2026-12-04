@@ -1,0 +1,85 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kaas-dev-r3-jmx-metrics
+  namespace: kaas-kafka
+data:
+  metrics.yml: "lowercaseOutputName: true\nrules:\n- pattern: kafka.server<type=ReplicaManager,\
+    \ name=(UnderReplicatedPartitions|UnderMinIsrPartitionCount|OfflineReplicaCount)><>Value\n\
+    \  name: kafka_server_replicamanager_$1\n  type: GAUGE\n- pattern: kafka.controller<type=KafkaController,\
+    \ name=(ActiveControllerCount|OfflinePartitionsCount)><>Value\n  name: kafka_controller_kafkacontroller_$1\n\
+    \  type: GAUGE\n# R3-05: four explicit user-only entities; no client-id or global\
+    \ entity.\n# Match the full exporter input, including the attribute/value boundary.\n\
+    - pattern: '^kafka\\.server<type=Produce, user=(kaas-sbx-(?:a|b)-(?:producer|consumer))><>byte-rate:\
+    \ .*$'\n  name: kaas_kafka_quota_byte_rate\n  type: GAUGE\n  help: User-only broker\
+    \ bandwidth quota sensor in bytes per second.\n  labels:\n    quota_type: Produce\n\
+    \    quota_user: $1\n    quota_scope: user\n- pattern: '^kafka\\.server<user=(kaas-sbx-(?:a|b)-(?:producer|consumer)),\
+    \ type=Produce><>byte-rate: .*$'\n  name: kaas_kafka_quota_byte_rate\n  type:\
+    \ GAUGE\n  help: User-only broker bandwidth quota sensor in bytes per second.\n\
+    \  labels:\n    quota_type: Produce\n    quota_user: $1\n    quota_scope: user\n\
+    - pattern: '^kafka\\.server<type=Produce, user=(kaas-sbx-(?:a|b)-(?:producer|consumer))><>throttle-time:\
+    \ .*$'\n  name: kaas_kafka_quota_throttle_time_milliseconds\n  type: GAUGE\n \
+    \ help: Average user-only broker quota throttle duration in milliseconds.\n  labels:\n\
+    \    quota_type: Produce\n    quota_user: $1\n    quota_scope: user\n- pattern:\
+    \ '^kafka\\.server<user=(kaas-sbx-(?:a|b)-(?:producer|consumer)), type=Produce><>throttle-time:\
+    \ .*$'\n  name: kaas_kafka_quota_throttle_time_milliseconds\n  type: GAUGE\n \
+    \ help: Average user-only broker quota throttle duration in milliseconds.\n  labels:\n\
+    \    quota_type: Produce\n    quota_user: $1\n    quota_scope: user\n- pattern:\
+    \ '^kafka\\.server<type=Fetch, user=(kaas-sbx-(?:a|b)-(?:producer|consumer))><>byte-rate:\
+    \ .*$'\n  name: kaas_kafka_quota_byte_rate\n  type: GAUGE\n  help: User-only broker\
+    \ bandwidth quota sensor in bytes per second.\n  labels:\n    quota_type: Fetch\n\
+    \    quota_user: $1\n    quota_scope: user\n- pattern: '^kafka\\.server<user=(kaas-sbx-(?:a|b)-(?:producer|consumer)),\
+    \ type=Fetch><>byte-rate: .*$'\n  name: kaas_kafka_quota_byte_rate\n  type: GAUGE\n\
+    \  help: User-only broker bandwidth quota sensor in bytes per second.\n  labels:\n\
+    \    quota_type: Fetch\n    quota_user: $1\n    quota_scope: user\n- pattern:\
+    \ '^kafka\\.server<type=Fetch, user=(kaas-sbx-(?:a|b)-(?:producer|consumer))><>throttle-time:\
+    \ .*$'\n  name: kaas_kafka_quota_throttle_time_milliseconds\n  type: GAUGE\n \
+    \ help: Average user-only broker quota throttle duration in milliseconds.\n  labels:\n\
+    \    quota_type: Fetch\n    quota_user: $1\n    quota_scope: user\n- pattern:\
+    \ '^kafka\\.server<user=(kaas-sbx-(?:a|b)-(?:producer|consumer)), type=Fetch><>throttle-time:\
+    \ .*$'\n  name: kaas_kafka_quota_throttle_time_milliseconds\n  type: GAUGE\n \
+    \ help: Average user-only broker quota throttle duration in milliseconds.\n  labels:\n\
+    \    quota_type: Fetch\n    quota_user: $1\n    quota_scope: user\n- pattern:\
+    \ '^kafka\\.server<type=Request, user=(kaas-sbx-(?:a|b)-(?:producer|consumer))><>request-time:\
+    \ .*$'\n  name: kaas_kafka_quota_request_time_percent\n  type: GAUGE\n  help:\
+    \ User-only broker request processing utilization percentage.\n  labels:\n   \
+    \ quota_type: Request\n    quota_user: $1\n    quota_scope: user\n- pattern: '^kafka\\\
+    .server<user=(kaas-sbx-(?:a|b)-(?:producer|consumer)), type=Request><>request-time:\
+    \ .*$'\n  name: kaas_kafka_quota_request_time_percent\n  type: GAUGE\n  help:\
+    \ User-only broker request processing utilization percentage.\n  labels:\n   \
+    \ quota_type: Request\n    quota_user: $1\n    quota_scope: user\n- pattern: '^kafka\\\
+    .server<type=Request, user=(kaas-sbx-(?:a|b)-(?:producer|consumer))><>throttle-time:\
+    \ .*$'\n  name: kaas_kafka_quota_throttle_time_milliseconds\n  type: GAUGE\n \
+    \ help: Average user-only broker quota throttle duration in milliseconds.\n  labels:\n\
+    \    quota_type: Request\n    quota_user: $1\n    quota_scope: user\n- pattern:\
+    \ '^kafka\\.server<user=(kaas-sbx-(?:a|b)-(?:producer|consumer)), type=Request><>throttle-time:\
+    \ .*$'\n  name: kaas_kafka_quota_throttle_time_milliseconds\n  type: GAUGE\n \
+    \ help: Average user-only broker quota throttle duration in milliseconds.\n  labels:\n\
+    \    quota_type: Request\n    quota_user: $1\n    quota_scope: user\n"
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: kaas-dev-broker-metrics
+  namespace: kaas-kafka
+  labels:
+    kaas.example.com/monitoring: r3-03
+spec:
+  selector:
+    matchLabels:
+      strimzi.io/cluster: kaas-dev
+      strimzi.io/name: kaas-dev-kafka
+      strimzi.io/component-type: kafka
+  namespaceSelector:
+    matchNames:
+    - kaas-kafka
+  podMetricsEndpoints:
+  - port: tcp-prometheus
+    path: /metrics
+    interval: 30s
+    scrapeTimeout: 10s
+    relabelings:
+    - targetLabel: kaas_cluster
+      replacement: kaas-dev
+    - targetLabel: kaas_component
+      replacement: broker
