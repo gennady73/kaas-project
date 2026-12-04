@@ -44,9 +44,6 @@ The first `oc apply` on an object created some other way prints a warning about 
 
 Order matters when a change spans apps. Sync Kafka first, then monitoring collection, then rules.
 
-## Known leftovers
+## Test objects outside Argo
 
-Argo flags these live resources as "requires pruning", because no manifest in this repo defines them. Nothing prunes them, since prune is off. Decide separately whether to define them here or delete them.
-
-- `kaas-demo-kafka`: KafkaTopics `kaas-dev-smoke-01` to `-04` and KafkaUser `kaas-smoke-client`, from the November smoke tests.
-- `kaas-dashboard-recordings`: PrometheusRule `kaas-demo/kaas-dashboard-evidence-platform`.
+Six older test objects are live in the sandbox: four `kaas-dev-smoke-*` topics, the `kaas-smoke-client` account and the `kaas-dashboard-evidence-platform` rule. Argo lists them under `kaas-demo-kafka` and `kaas-dashboard-recordings`, but their `IgnoreExtraneous` and `Prune=false,Delete=false` annotations keep Argo from reporting or removing them. They are preserved, with when and why to use them, in [`validation/`](../validation/README.md).

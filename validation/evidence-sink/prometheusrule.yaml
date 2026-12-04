@@ -1,0 +1,26 @@
+# Dashboard-only recording rules for the test evidence store in kaas-demo.
+# Copied from the live sandbox object kaas-demo/kaas-dashboard-evidence-platform (created 2026-12-01).
+# Watches PVC kaas-r2-native-evidence and Deployment kaas-r2-evidence, where earlier test runs stored their results.
+# Not managed by any Argo Application.
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: kaas-dashboard-evidence-platform
+  namespace: kaas-demo
+  labels:
+    kaas.example.com/monitoring: dashboard-only
+spec:
+  groups:
+    - name: kaas-dashboard-evidence-platform
+      interval: 30s
+      rules:
+        - record: kaas:evidence_available_bytes
+          expr: min(kubelet_volume_stats_available_bytes{namespace="kaas-demo",persistentvolumeclaim="kaas-r2-native-evidence"})
+          labels: {kaas_service: kaas-dev, kaas_use: dashboard-only}
+        - record: kaas:evidence_replicas_available
+          expr: max(kube_deployment_status_replicas_available{namespace="kaas-demo",deployment="kaas-r2-evidence"})
+          labels: {kaas_service: kaas-dev, kaas_use: dashboard-only}
+        - record: kaas:evidence_series_missing
+          expr: absent(kubelet_volume_stats_available_bytes{namespace="kaas-demo",persistentvolumeclaim="kaas-r2-native-evidence"}) or absent(kube_deployment_status_replicas_available{namespace="kaas-demo",deployment="kaas-r2-evidence"})
+          labels: {kaas_service: kaas-dev, kaas_use: dashboard-only}
