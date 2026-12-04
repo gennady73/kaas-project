@@ -221,5 +221,87 @@ class Record(unittest.TestCase):
         self.assertLess(record['platform']['lag_zero_after_s'], 60)
 
 
+
+class JobAndPlatform(unittest.TestCase):
+    def test_job_templates_render_to_valid_manifests(self):
+        import yaml
+        import run_check
+        cases = prepare_cases.prepare(REQUEST, CONFIG['platform_limits'], 'req-c-tpl', 3)
+        smoke = run_check.render(HERE / 'job' / 'smoke-job.yaml', RUN_ID='req-c-tpl', NAMESPACE='kaas-demo', SEED=3,
+                                 KAFKA_IMAGE='img@sha256:x', KAFKA_USER='kaas-smoke-client', BOOTSTRAP='b:9093',
+                                 SMOKE_JAVA=run_check.indent((HERE / 'Smoke.java').read_text()),
+                                 CASES_TSV=run_check.indent(prepare_cases.to_tsv(cases)))
+        docs = list(yaml.safe_load_all(smoke))
+        self.assertEqual([d['kind'] for d in docs], ['ConfigMap', 'Job'])
+        self.assertEqual(docs[0]['data']['Smoke.java'], (HERE / 'Smoke.java').read_text().rstrip('\n') + '\n')
+        self.assertEqual(docs[0]['data']['cases.tsv'], prepare_cases.to_tsv(cases))
+        pod = docs[1]['spec']['template']
+        self.assertEqual(pod['metadata']['labels']['kaas.example.com/r2-component'], 'client')
+        self.assertFalse(pod['spec']['automountServiceAccountToken'])
+        perf = run_check.render(HERE / 'job' / 'perf-job.yaml', RUN_ID='req-c-tpl', NAMESPACE='kaas-demo',
+                                KAFKA_IMAGE='img', KAFKA_USER='kaas-smoke-client', BOOTSTRAP='b:9093',
+                                PERF_TOPIC='kaas-dev-smoke-01', PERF_RECORDS=3840, PERF_RECORD_SIZE=1024,
+                                PERF_RECORDS_PER_SECOND=32, PERF_DEADLINE=240, SMOKE_TOPIC_REGEX='kaas-dev-smoke-0[1-4]')
+        job = yaml.safe_load(perf)
+        script = job['spec']['template']['spec']['containers'][0]['args'][0]
+        self.assertIn('--throughput 32', script)
+        self.assertIn('"$(cat /credentials/password)"', script)
+
+    def test_platform_facts(self):
+        import collect_platform
+        def pod(n, uid, r):
+            return {'metadata': {'name': n, 'uid': uid}, 'status': {'containerStatuses': [{'restartCount': r}]}}
+        before = {'items': [pod('b0', 'u0', 7), pod('b1', 'u1', 8), pod('b2', 'u2', 7)]}
+        self.assertEqual(collect_platform.restart_delta(before, before), 0)
+        self.assertEqual(collect_platform.restart_delta(before, {'items': [pod('b0', 'u0', 8), pod('b1', 'u1', 8), pod('b2', 'u2', 7)]}), 1)
+        self.assertEqual(collect_platform.restart_delta(before, {'items': [pod('b0', 'new', 0), pod('b1', 'u1', 8), pod('b2', 'u2', 7)]}), 1)
+        def ready(n):
+            return {'metadata': {'name': n}, 'status': {'conditions': [{'type': 'Ready', 'status': 'True'}]}}
+        self.assertTrue(collect_platform.topics_ready({'items': [ready(t) for t in collect_platform.SMOKE_TOPICS]}))
+        self.assertIsNone(collect_platform.topics_ready({'items': [ready('kaas-dev-smoke-01')]}))
+        describe = ''.join(f'\tTopic: {t}\tPartition: 0\tLeader: 1\tReplicas: 1,2\tIsr: 1,2\tElr: \tLastKnownElr: \n'
+                           for t in collect_platform.SMOKE_TOPICS)
+        self.assertEqual(collect_platform.replicas(describe), (2, 0))
+        self.assertEqual(collect_platform.replicas(describe.replace('Isr: 1,2', 'Isr: 1', 1)), (1, 1))
+        self.assertEqual(collect_platform.replicas(''), (None, None))
+
+
+
+class Driver(unittest.TestCase):
+    """run_check.py end to end against a fake oc: no cluster needed."""
+
+    def test_full_run_approves_restores_quota_and_deletes_secret(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            oc = tmp / 'oc'
+            oc.write_text(f'#!/bin/sh\nexec {sys.executable} {HERE / "tests" / "fake_oc.py"} "$@"\n')
+            oc.chmod(0o755)
+            env = dict(__import__('os').environ, FAKE_OC_STATE=str(tmp / 'state.json'))
+            run = subprocess.run([sys.executable, str(HERE / 'run_check.py'), '--request', str(HERE / 'samples' / 'request.example.json'),
+                                  '--run-id', 'req-c-fake', '--seed', '5', '--out', str(tmp / 'out'), '--oc', str(oc)],
+                                 capture_output=True, text=True, env=env)
+            self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+            verdict = json.loads((tmp / 'out' / 'verdict.json').read_text())
+            self.assertEqual(verdict['verdict'], 'APPROVE', verdict)
+            state = json.loads((tmp / 'state.json').read_text())
+            self.assertEqual(state['patches'][0], {'spec': {'quotas': {'producerByteRate': 65536, 'consumerByteRate': 262144}}})
+            self.assertEqual(state['patches'][-1], {'spec': {'quotas': None}})
+            self.assertIn(['secret', 'kaas-request-check-req-c-fake'], state['deleted'])
+            self.assertNotIn('c2VjcmV0', run.stdout + run.stderr)
+            self.assertNotIn('c2VjcmV0', ''.join(f.read_text() for f in (tmp / 'out').iterdir()))
+
+    def test_request_over_limits_never_touches_the_cluster(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            req = json.loads((HERE / 'samples' / 'request.example.json').read_text())
+            req['stream']['maximum_value_bytes'] = 4194304
+            (tmp / 'req.json').write_text(json.dumps(req))
+            run = subprocess.run([sys.executable, str(HERE / 'run_check.py'), '--request', str(tmp / 'req.json'),
+                                  '--run-id', 'req-big', '--out', str(tmp / 'out'), '--oc', '/nonexistent/oc'],
+                                 capture_output=True, text=True)
+            self.assertEqual(run.returncode, 1, run.stdout + run.stderr)
+            self.assertIn('broker limit', run.stdout)
+
+
 if __name__ == '__main__':
     unittest.main()
