@@ -2,7 +2,7 @@
   "spec": {
     "source": {
       "repoURL": "https://github.com/gennady73/kaas-project.git",
-      "targetRevision": "3bfa1a1dba58a732b5a3e2de6bd03080c410b924",
+      "targetRevision": "f3b6c8257f8e4ffbfa0befbbd2e0aeaab7b7a8c9",
       "path": "environments/sandbox/registry/postgres",
       "kustomize": null
     }
