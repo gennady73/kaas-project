@@ -1,0 +1,73 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: kaas-alerts
+  namespace: kaas-kafka
+spec:
+  groups:
+  - name: kaas-alerts
+    interval: 30s
+    rules:
+    - alert: KaasOfflinePartitions
+      expr: kaas:broker_offline_partitions > 0
+      for: 1m
+      labels:
+        severity: critical
+        kaas_service: kaas-dev
+      annotations:
+        summary: Kafka kaas-dev has offline partitions
+        description: '{{ $value }} partitions have no leader. Producers and consumers on them are stopped.'
+    - alert: KaasUnderMinIsr
+      expr: kaas:broker_under_min_isr > 0
+      for: 2m
+      labels:
+        severity: critical
+        kaas_service: kaas-dev
+      annotations:
+        summary: Kafka kaas-dev partitions are below min.insync.replicas
+        description: '{{ $value }} partitions are under min ISR (2). acks=all writes to them fail until replicas catch up.'
+    - alert: KaasUnderReplicated
+      expr: kaas:broker_under_replicated > 0
+      for: 5m
+      labels:
+        severity: warning
+        kaas_service: kaas-dev
+      annotations:
+        summary: Kafka kaas-dev has under-replicated partitions
+        description: '{{ $value }} partitions are missing a replica for over 5 minutes.'
+    - alert: KaasNoActiveController
+      expr: kaas:broker_active_controllers != 1
+      for: 2m
+      labels:
+        severity: critical
+        kaas_service: kaas-dev
+      annotations:
+        summary: Kafka kaas-dev does not have exactly one active controller
+        description: 'Active controller count is {{ $value }}.'
+    - alert: KaasBrokerMetricsMissing
+      expr: kaas:broker_scrape_problem == 1 or kaas:broker_family_missing == 1
+      for: 5m
+      labels:
+        severity: warning
+        kaas_service: kaas-dev
+      annotations:
+        summary: Kafka kaas-dev broker metrics are incomplete
+        description: Fewer than 3 brokers are scraped, or a broker metric family is missing. The other alerts may be blind.
+    - alert: KaasConsumerLagHigh
+      expr: kaas:consumergroup_lag > 1000
+      for: 15m
+      labels:
+        severity: warning
+        kaas_service: kaas-dev
+      annotations:
+        summary: 'Consumer group {{ $labels.consumergroup }} is behind on {{ $labels.topic }}'
+        description: 'Lag {{ $value }} messages for 15 minutes. Retention is 6 hours; unread events expire after that. Start value 1000; tune per tenant.'
+    - alert: KaasKafkaExporterDown
+      expr: kaas:kafka_exporter_up == 0
+      for: 10m
+      labels:
+        severity: warning
+        kaas_service: kaas-dev
+      annotations:
+        summary: Kafka Exporter for kaas-dev is not scraped
+        description: Consumer lag is not being measured.

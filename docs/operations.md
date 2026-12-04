@@ -11,7 +11,7 @@ You watch the service, coordinate changes and lead incidents. Platform fixes con
 | Consumer lag and processing errors | From the application teams. Lag is not collected by the cluster. |
 | Argo sync state | `oc get applications -n openshift-gitops` |
 
-**Nothing sends alerts.** Someone has to look.
+**Alerts:** `kaas-alerts` (in `environments/sandbox/monitoring/recording-rules/alerts.yaml`) raises offline partitions, under-min-ISR, under-replication, controller problems, missing broker metrics, high consumer lag and a down exporter. They show under Observe → Alerting. **No notification route is configured yet**, so they don't reach anyone by email or chat until one is added.
 
 ## Changes
 

@@ -33,7 +33,7 @@ Contacts, support hours and a backup responder are not assigned yet. Fill them i
 
 - **Manual:** onboarding, credential delivery, Registry tokens (5 minutes, no refresh).
 - **Missing:**
-  - alert delivery
+  - alert notification routing (alert rules exist; nothing is sent)
   - consumer-lag metrics
   - outside-cluster access
   - a standard serializer (the example uses a custom envelope)
