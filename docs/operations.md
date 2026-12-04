@@ -8,7 +8,8 @@ You watch the service, coordinate changes and lead incidents. Platform fixes con
 |---|---|
 | Broker health: ISR, under-replicated or offline partitions, controllers, scrape problems | Recording rules `kaas:broker_*` in OpenShift monitoring |
 | Storage, CPU and memory, Registry and PostgreSQL pods, certificate expiry | Standard OpenShift monitoring. No KaaS rules cover these. |
-| Consumer lag and processing errors | From the application teams. Lag is not collected by the cluster. |
+| Consumer lag | `kaas:consumergroup_lag` by group and topic, from Kafka Exporter (`kaas:kafka_exporter_up` shows whether it is scraped) |
+| Processing errors | From the application teams |
 | Argo sync state | `oc get applications -n openshift-gitops` |
 
 **Nothing sends alerts.** Someone has to look.

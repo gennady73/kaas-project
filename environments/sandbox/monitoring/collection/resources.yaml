@@ -83,3 +83,27 @@ spec:
       replacement: kaas-dev
     - targetLabel: kaas_component
       replacement: broker
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: kaas-dev-kafka-exporter
+  namespace: kaas-kafka
+spec:
+  selector:
+    matchLabels:
+      strimzi.io/cluster: kaas-dev
+      strimzi.io/name: kaas-dev-kafka-exporter
+  namespaceSelector:
+    matchNames:
+    - kaas-kafka
+  podMetricsEndpoints:
+  - port: tcp-prometheus
+    path: /metrics
+    interval: 30s
+    scrapeTimeout: 10s
+    relabelings:
+    - targetLabel: kaas_cluster
+      replacement: kaas-dev
+    - targetLabel: kaas_component
+      replacement: kafka-exporter
