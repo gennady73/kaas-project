@@ -61,12 +61,15 @@ class Smoke {
   try{
    for(Case c:expected.values())if(!consumers.containsKey(c.topic)){
     Properties p=new Properties();p.putAll(common);p.put("client.id",run+"-producer-"+c.topic);p.put("key.serializer",StringSerializer.class.getName());p.put("value.serializer",ByteArraySerializer.class.getName());p.put("acks","all");p.put("enable.idempotence","true");p.put("retries","1");p.put("max.in.flight.requests.per.connection","1");p.put("max.request.size",maxRequest);p.put("batch.size",maxRequest);p.put("compression.type","none");p.put("linger.ms","0");p.put("request.timeout.ms","5000");p.put("delivery.timeout.ms","10000");p.put("max.block.ms","10000");producers.put(c.topic,new KafkaProducer<>(p));
-    p=new Properties();p.putAll(common);p.put("client.id",run+"-consumer-"+c.topic);p.put("key.deserializer",StringDeserializer.class.getName());p.put("value.deserializer",ByteArrayDeserializer.class.getName());p.put("group.id",c.group);p.put("auto.offset.reset","earliest");p.put("enable.auto.commit","false");p.put("fetch.max.bytes","4194304");p.put("max.partition.fetch.bytes","4194304");p.put("default.api.timeout.ms","10000");p.put("request.timeout.ms","10000");p.put("session.timeout.ms","10000");p.put("heartbeat.interval.ms","3000");
+    p=new Properties();p.putAll(common);p.put("client.id",run+"-consumer-"+c.topic);p.put("key.deserializer",StringDeserializer.class.getName());p.put("value.deserializer",ByteArrayDeserializer.class.getName());p.put("group.id",c.group);p.put("auto.offset.reset","latest");p.put("enable.auto.commit","false");p.put("fetch.max.bytes","4194304");p.put("max.partition.fetch.bytes","4194304");p.put("default.api.timeout.ms","10000");p.put("request.timeout.ms","10000");p.put("session.timeout.ms","10000");p.put("heartbeat.interval.ms","3000");
     KafkaConsumer<String,byte[]> consumer=new KafkaConsumer<>(p);consumer.subscribe(List.of(c.topic));consumers.put(c.topic,consumer);
    }
    // Poll all consumers until assignments exist, before any send.
    boolean assigned=false;while(!assigned&&elapsed()<30000){assigned=true;for(var e:consumers.entrySet()){read(e.getKey(),e.getValue());assigned&=!e.getValue().assignment().isEmpty();}}
    if(!assigned)throw new IllegalStateException("consumer assignment deadline");
+   // Start reading at the current end, so records left by earlier runs are not read again.
+   // position() resolves the end offset now, before the first send of this run.
+   for(var consumer:consumers.values()){consumer.seekToEnd(consumer.assignment());for(var tp:consumer.assignment())consumer.position(tp,Duration.ofSeconds(10));}
    for(Case c:expected.values()){
     if(elapsed()>=producerStop)throw new IllegalStateException("producer deadline");byte[] value=payload(c,seed);if(!hash(value).equals(c.hash))throw new IllegalStateException("generated checksum mismatch");
     event("attempt","\"id\":"+quote(c.id)+",\"topic\":"+quote(c.topic)+",\"value_bytes\":"+c.size+",\"sha256\":"+quote(c.hash)+",\"attempt\":1");
