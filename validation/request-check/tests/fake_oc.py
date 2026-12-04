@@ -55,8 +55,10 @@ PERF = ('PERF_BEGIN\n3840 records sent, 32.0 records/sec (0.03 MB/sec), 12.0 ms 
         'producer-metrics:produce-throttle-time-max:{client-id=x}  : 0.000\nPERF_END exit=0\n')
 
 verb = args[0]
-if verb == 'apply':
+if verb in ('apply', 'create'):
     for doc in yaml.safe_load_all(sys.stdin.read()):
+        # The runner's account cannot read Secrets in the run namespace, so a Secret must be created, never applied.
+        assert (doc['kind'] == 'Secret') == (verb == 'create'), f'{verb} {doc["kind"]}'
         if doc['kind'] == 'Secret':
             assert set(doc['data']) == {'password', 'ca.crt'}
             doc = {'kind': 'Secret', 'metadata': doc['metadata']}  # never keep the value

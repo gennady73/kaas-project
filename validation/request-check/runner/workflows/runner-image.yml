@@ -1,0 +1,35 @@
+# Builds the in-cluster runner image (Actions runner + oc + python3-yaml) on a GitHub-hosted runner.
+name: Runner image
+
+on:
+  push:
+    branches: [main]
+    paths: [validation/request-check/runner/Dockerfile]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Tag
+        id: tag
+        run: echo "version=$(sed -n 's/^ARG IMAGE_VERSION=//p' validation/request-check/runner/Dockerfile)" >> "$GITHUB_OUTPUT"
+      - uses: docker/build-push-action@v6
+        with:
+          context: validation/request-check/runner
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/kaas-request-runner:${{ steps.tag.outputs.version }}
+            ghcr.io/${{ github.repository_owner }}/kaas-request-runner:sha-${{ github.sha }}

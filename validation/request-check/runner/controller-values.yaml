@@ -1,0 +1,19 @@
+# Helm values for gha-runner-scale-set-controller 0.15.0, namespace arc-systems.
+# Install: see README.md. The controller and its listener pod run under OpenShift's default restricted-v2 SCC.
+replicaCount: 1
+
+flags:
+  logLevel: info
+  # Only watch the runner namespace.
+  watchSingleNamespace: arc-runners
+
+resources:
+  requests: {cpu: 50m, memory: 64Mi}
+  limits: {memory: 256Mi}
+
+podSecurityContext:
+  runAsNonRoot: true
+  seccompProfile: {type: RuntimeDefault}
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities: {drop: [ALL]}

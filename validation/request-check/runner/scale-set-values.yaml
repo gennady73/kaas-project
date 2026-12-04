@@ -1,0 +1,35 @@
+# Helm values for gha-runner-scale-set 0.15.0, release name kaas-request-check, namespace arc-runners.
+# The release name is the runs-on label used by .github/workflows/request-check.yml.
+githubConfigUrl: https://github.com/gennady73/kaas-project
+# Secret in arc-runners with key github_token (fine-grained token, Administration read and write on kaas-project).
+githubConfigSecret: kaas-arc-github
+
+# No runner sits idle. One check at a time, because every run shares the kaas-smoke-client account and its quota.
+minRunners: 0
+maxRunners: 1
+
+controllerServiceAccount:
+  namespace: arc-systems
+  name: arc-gha-rs-controller
+
+# No container mode: the check runs no containers of its own, so no Docker-in-Docker and no privileged pod.
+template:
+  spec:
+    # From rbac.yaml. Only what run_check.py needs in kaas-demo and kaas-kafka.
+    serviceAccountName: kaas-request-check
+    securityContext:
+      runAsNonRoot: true
+      runAsUser: 1001
+      runAsGroup: 1001
+      fsGroup: 1001
+      seccompProfile: {type: RuntimeDefault}
+    containers:
+      - name: runner
+        image: ghcr.io/gennady73/kaas-request-runner:2.338.2-1
+        command: ["/home/runner/run.sh"]
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities: {drop: [ALL]}
+        resources:
+          requests: {cpu: 100m, memory: 256Mi}
+          limits: {memory: 1Gi}
