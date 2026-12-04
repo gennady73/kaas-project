@@ -273,9 +273,14 @@ class Driver(unittest.TestCase):
     def test_full_run_approves_restores_quota_and_deletes_secret(self):
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
-            oc = tmp / 'oc'
-            oc.write_text(f'#!/bin/sh\nexec {sys.executable} {HERE / "tests" / "fake_oc.py"} "$@"\n')
-            oc.chmod(0o755)
+            fake = HERE / 'tests' / 'fake_oc.py'
+            if sys.platform == 'win32':
+                oc = tmp / 'oc.cmd'
+                oc.write_text(f'@"{sys.executable}" "{fake}" %*\r\n')
+            else:
+                oc = tmp / 'oc'
+                oc.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{fake}" "$@"\n')
+                oc.chmod(0o755)
             env = dict(__import__('os').environ, FAKE_OC_STATE=str(tmp / 'state.json'))
             run = subprocess.run([sys.executable, str(HERE / 'run_check.py'), '--request', str(HERE / 'samples' / 'request.example.json'),
                                   '--run-id', 'req-c-fake', '--seed', '5', '--out', str(tmp / 'out'), '--oc', str(oc)],
