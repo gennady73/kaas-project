@@ -1,0 +1,47 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: kaas-dashboard-broker
+  namespace: kaas-kafka
+  labels:
+    kaas.example.com/monitoring: dashboard-only
+spec:
+  groups:
+  - name: kaas-dashboard-broker
+    interval: 30s
+    rules:
+    - record: kaas:broker_scrape_problem
+      expr: (sum(up{namespace="kaas-kafka",kaas_cluster="kaas-dev",kaas_component="broker"})
+        < bool 3) or vector(1)
+      labels:
+        kaas_service: kaas-dev
+        kaas_use: dashboard-only
+    - record: kaas:broker_family_missing
+      expr: max(label_replace((((count(kafka_server_replicamanager_underminisrpartitioncount{namespace="kaas-kafka",kaas_cluster="kaas-dev",kaas_component="broker"})
+        or vector(0)) < bool 3)), "family", "0", "", "") or label_replace((((count(kafka_server_replicamanager_underreplicatedpartitions{namespace="kaas-kafka",kaas_cluster="kaas-dev",kaas_component="broker"})
+        or vector(0)) < bool 3)), "family", "1", "", "") or label_replace((((count(kafka_controller_kafkacontroller_offlinepartitionscount{namespace="kaas-kafka",kaas_cluster="kaas-dev",kaas_component="broker"})
+        or vector(0)) < bool 3)), "family", "2", "", "") or label_replace((((count(kafka_controller_kafkacontroller_activecontrollercount{namespace="kaas-kafka",kaas_cluster="kaas-dev",kaas_component="broker"})
+        or vector(0)) < bool 3)), "family", "3", "", ""))
+      labels:
+        kaas_service: kaas-dev
+        kaas_use: dashboard-only
+    - record: kaas:broker_under_min_isr
+      expr: max(kafka_server_replicamanager_underminisrpartitioncount{namespace="kaas-kafka",kaas_cluster="kaas-dev",kaas_component="broker"})
+      labels:
+        kaas_service: kaas-dev
+        kaas_use: dashboard-only
+    - record: kaas:broker_under_replicated
+      expr: max(kafka_server_replicamanager_underreplicatedpartitions{namespace="kaas-kafka",kaas_cluster="kaas-dev",kaas_component="broker"})
+      labels:
+        kaas_service: kaas-dev
+        kaas_use: dashboard-only
+    - record: kaas:broker_offline_partitions
+      expr: max(kafka_controller_kafkacontroller_offlinepartitionscount{namespace="kaas-kafka",kaas_cluster="kaas-dev",kaas_component="broker"})
+      labels:
+        kaas_service: kaas-dev
+        kaas_use: dashboard-only
+    - record: kaas:broker_active_controllers
+      expr: sum(kafka_controller_kafkacontroller_activecontrollercount{namespace="kaas-kafka",kaas_cluster="kaas-dev",kaas_component="broker"})
+      labels:
+        kaas_service: kaas-dev
+        kaas_use: dashboard-only

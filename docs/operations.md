@@ -1,0 +1,34 @@
+# Operations
+
+You watch the service, coordinate changes and lead incidents. Platform fixes configuration and access. Application teams own their processing.
+
+## What to watch
+
+| What | How |
+|---|---|
+| Broker health: ISR, under-replicated or offline partitions, controllers, scrape problems | Recording rules `kaas:broker_*` in OpenShift monitoring |
+| Storage, CPU and memory, Registry and PostgreSQL pods, certificate expiry | Standard OpenShift monitoring. No KaaS rules cover these. |
+| Consumer lag and processing errors | From the application teams. Lag is not collected by the cluster. |
+| Argo sync state | `oc get applications -n openshift-gitops` |
+
+**Nothing sends alerts.** Someone has to look.
+
+## Changes
+
+1. The application team opens a pull request.
+2. Platform reviews the diff, merges and pins the commit, then syncs the one Application by hand.
+3. Operations confirms the resources are Ready.
+
+Be careful with changes to retention, partitions and credentials: they can't simply be reverted with Git.
+
+## Incidents
+
+1. **Scope it:** time range, topic and group, business impact, and how much of the 6-hour retention is left.
+2. **Collect:** the application's errors, event IDs, and ACK, receipt and commit records, plus Platform's findings on Kafka, Registry, access and trust.
+3. **Preserve:** keep partial receipts, logs and offsets. Don't reset offsets, overwrite receipts or retry blindly. A send that timed out may still have reached Kafka.
+4. **Reconcile:** the application owners match sent, acknowledged, stored and committed events, and only then decide on a retry or replay.
+5. **Record** what happened and what is still uncertain.
+
+## Example run evidence
+
+Each example run stores its journal and receipts on PVC `kaas-demo/kaas-r2-native-evidence` under `orders-warehouse/<runId>/`. Copy them, with their hashes, into `examples/orders-warehouse/result/<runId>/`.

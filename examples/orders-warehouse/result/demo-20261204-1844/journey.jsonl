@@ -1,0 +1,23 @@
+{"run_id":"demo-20261204-1844","schema":{"group":"orders-warehouse-sandbox","artifact":"order-created","version":"1","canonical_schema_sha256":"f08db9122ec7daca094ec164403f1611af554a792779922f326ff43a36084c50"},"stage":"started","tenant":"a","topic":"kaas-sbx-a-events","utc":"2026-12-04T16:47:07.834717928Z"}
+{"resolutions":2,"sha256":"f08db9122ec7daca094ec164403f1611af554a792779922f326ff43a36084c50","stage":"schemas_resolved","utc":"2026-12-04T16:47:07.937863138Z"}
+{"event_id":"demo-20261204-1844-0","stage":"publish_intent","utc":"2026-12-04T16:47:08.119714942Z","wire_bytes":295,"wire_sha256":"0ed6aed2226f54f493de4cacad58310e4a0eb6a99145e1adce0f53ea38928731"}
+{"event_id":"demo-20261204-1844-0","offset":6033,"stage":"broker_ack","utc":"2026-12-04T16:47:08.239734547Z","wire_bytes":295,"wire_sha256":"0ed6aed2226f54f493de4cacad58310e4a0eb6a99145e1adce0f53ea38928731"}
+{"event_id":"demo-20261204-1844-0","offset":6033,"stage":"warehouse_stored","utc":"2026-12-04T16:47:08.255148632Z","wire_bytes":295,"wire_sha256":"0ed6aed2226f54f493de4cacad58310e4a0eb6a99145e1adce0f53ea38928731"}
+{"event_id":"demo-20261204-1844-0","next_offset":6034,"stage":"commit_intent","utc":"2026-12-04T16:47:08.25763382Z"}
+{"event_id":"demo-20261204-1844-0","next_offset":6034,"stage":"offset_committed","utc":"2026-12-04T16:47:08.264032036Z"}
+{"event_id":"demo-20261204-1844-1","stage":"publish_intent","utc":"2026-12-04T16:47:08.26666309Z","wire_bytes":295,"wire_sha256":"18c79e709ef9443f7a8fbb35f179999aa3da50fe4c59978ec2ece9507ab2da04"}
+{"event_id":"demo-20261204-1844-1","offset":6034,"stage":"broker_ack","utc":"2026-12-04T16:47:08.27742565Z","wire_bytes":295,"wire_sha256":"18c79e709ef9443f7a8fbb35f179999aa3da50fe4c59978ec2ece9507ab2da04"}
+{"event_id":"demo-20261204-1844-1","offset":6034,"stage":"warehouse_stored","utc":"2026-12-04T16:47:08.283051849Z","wire_bytes":295,"wire_sha256":"18c79e709ef9443f7a8fbb35f179999aa3da50fe4c59978ec2ece9507ab2da04"}
+{"event_id":"demo-20261204-1844-1","next_offset":6035,"stage":"commit_intent","utc":"2026-12-04T16:47:08.285786656Z"}
+{"event_id":"demo-20261204-1844-1","next_offset":6035,"stage":"offset_committed","utc":"2026-12-04T16:47:08.2918251Z"}
+{"event_id":"demo-20261204-1844-2","stage":"publish_intent","utc":"2026-12-04T16:47:08.294642219Z","wire_bytes":295,"wire_sha256":"926dc22dc0cf9d0072e63f4d9c57b2a487470f66f2d66eb0d0f42663afbbfb33"}
+{"event_id":"demo-20261204-1844-2","offset":6035,"stage":"broker_ack","utc":"2026-12-04T16:47:08.305362889Z","wire_bytes":295,"wire_sha256":"926dc22dc0cf9d0072e63f4d9c57b2a487470f66f2d66eb0d0f42663afbbfb33"}
+{"event_id":"demo-20261204-1844-2","offset":6035,"stage":"warehouse_stored","utc":"2026-12-04T16:47:08.311269868Z","wire_bytes":295,"wire_sha256":"926dc22dc0cf9d0072e63f4d9c57b2a487470f66f2d66eb0d0f42663afbbfb33"}
+{"event_id":"demo-20261204-1844-2","next_offset":6036,"stage":"commit_intent","utc":"2026-12-04T16:47:08.313936702Z"}
+{"event_id":"demo-20261204-1844-2","next_offset":6036,"stage":"offset_committed","utc":"2026-12-04T16:47:08.319959405Z"}
+{"event_id":"demo-20261204-1844-3","stage":"publish_intent","utc":"2026-12-04T16:47:08.322775535Z","wire_bytes":295,"wire_sha256":"8571bb6653f8d02b7f160682494816c7e0235d663d67a72336a93b34eee80a79"}
+{"event_id":"demo-20261204-1844-3","offset":6036,"stage":"broker_ack","utc":"2026-12-04T16:47:08.333772874Z","wire_bytes":295,"wire_sha256":"8571bb6653f8d02b7f160682494816c7e0235d663d67a72336a93b34eee80a79"}
+{"event_id":"demo-20261204-1844-3","offset":6036,"stage":"warehouse_stored","utc":"2026-12-04T16:47:08.339949232Z","wire_bytes":295,"wire_sha256":"8571bb6653f8d02b7f160682494816c7e0235d663d67a72336a93b34eee80a79"}
+{"event_id":"demo-20261204-1844-3","next_offset":6037,"stage":"commit_intent","utc":"2026-12-04T16:47:08.342849985Z"}
+{"event_id":"demo-20261204-1844-3","next_offset":6037,"stage":"offset_committed","utc":"2026-12-04T16:47:08.34893034Z"}
+{"committed_offset":6037,"missing":0,"note":"scoped demonstration; not production exactly-once qualification","records":4,"stage":"journey_reconciled","start_offset":6033,"utc":"2026-12-04T16:47:09.83937485Z","wire_bytes":1180}

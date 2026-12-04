@@ -1,0 +1,24 @@
+{
+  "delivery_enabled": false,
+  "runtime_deployment_enabled": false,
+  "runtime_execution_enabled": false,
+  "authority": null,
+  "schema_status": "PUBLISHED",
+  "schema_canonical_sha256": "f08db9122ec7daca094ec164403f1611af554a792779922f326ff43a36084c50",
+  "registry_ca_sha256": "a7a521d542ed54c9e5462b8a5d87f8591491b1b8c6506ea87d755b94296426ef",
+  "token_identity": "c5-reader",
+  "role": "sr-readonly",
+  "two_separately_issued_tokens_same_readonly_identity": true,
+  "audience": "c5-registry-api",
+  "actual_lifetime_seconds": 300,
+  "minimum_remaining_lifetime_seconds_at_delivery": 240,
+  "supersedes_proposed_360_seconds": "Existing realm lifetime300s; do not change Keycloak. Tokens used only for two startup schema GETs, not continual per-record calls. Deliver just in time and stop/reissue under explicit refresh authority if delayed.",
+  "secret_references": [
+    "kaas-demo/kaas-orders-warehouse-orders-registry-token",
+    "kaas-demo/kaas-orders-warehouse-warehouse-registry-token"
+  ],
+  "ca_configmap_reference": "kaas-demo/kaas-orders-warehouse-registry-ca",
+  "lifecycle": "Create only fixed names after later explicit delivery authority. Stop on collisions; no automatic overwrite/rotation/delete. Expired/partial delivery requires reconciliation and separately authorized refresh.",
+  "no_tokens_in_files_logs_or_git": true,
+  "helper_behavioral_validation": "NOT_RUN; existing PKCE functions reused; new delivery orchestration not executed"
+}
