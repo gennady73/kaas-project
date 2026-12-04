@@ -4,6 +4,7 @@
 """
 import copy
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -310,6 +311,59 @@ class Driver(unittest.TestCase):
                                  capture_output=True, text=True)
             self.assertEqual(run.returncode, 1, run.stdout + run.stderr)
             self.assertIn('broker limit', run.stdout)
+
+
+class GitHubSide(unittest.TestCase):
+    """runner/gh_check.py: which PRs the in-cluster runner accepts, and how a verdict becomes a commit status."""
+
+    def setUp(self):
+        sys.path.insert(0, str(HERE / 'runner'))
+        import gh_check
+        self.gh = gh_check
+        self.sha = 'a' * 40
+
+    def fake_api(self, files, content=b'tenant: c\n', state='open'):
+        import base64
+        def call(path, method='GET', body=None):
+            if path.endswith('/pulls/7'):
+                return {'state': state, 'head': {'sha': self.sha}}
+            if '/files' in path:
+                return [{'filename': f, 'status': 'added'} for f in files]
+            if '/contents/' in path:
+                self.assertIn(f'ref={self.sha}', path)
+                return {'type': 'file', 'encoding': 'base64', 'size': len(content),
+                        'content': base64.b64encode(content).decode()}
+            raise AssertionError(path)
+        self.gh.call = call
+
+    def test_reads_only_the_request_file_at_the_head_commit(self):
+        self.fake_api(['tenants/c/request.yaml'])
+        with tempfile.TemporaryDirectory() as tmp:
+            sha, path = self.gh.resolve('o/r', 7, f'{tmp}/request.yaml')
+            self.assertEqual((sha, path), (self.sha, 'tenants/c/request.yaml'))
+            self.assertEqual(Path(tmp, 'request.yaml').read_bytes(), b'tenant: c\n')
+
+    def test_refuses_prs_that_change_anything_else(self):
+        for files in (['tenants/c/request.yaml', 'validation/request-check/run_check.py'],
+                      ['.github/workflows/request-check.yml'], ['tenants/../x/request.yaml'], []):
+            self.fake_api(files)
+            with self.assertRaises(SystemExit, msg=files):
+                self.gh.resolve('o/r', 7, os.devnull)
+
+    def test_refuses_closed_prs(self):
+        self.fake_api(['tenants/c/request.yaml'], state='closed')
+        with self.assertRaises(SystemExit):
+            self.gh.resolve('o/r', 7, os.devnull)
+
+    def test_verdict_to_status(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            v = Path(tmp, 'verdict.json')
+            v.write_text(json.dumps({'verdict': 'REJECT', 'checks': {'rate': 'FAIL 50%', 'size': 'PASS'}}))
+            self.assertEqual(self.gh.verdict_status(1, v), ('failure', 'REJECT: rate'))
+            v.write_text(json.dumps({'verdict': 'APPROVE', 'checks': {'size': 'PASS'}}))
+            self.assertEqual(self.gh.verdict_status(0, v), ('success', 'APPROVE'))
+            self.assertEqual(self.gh.verdict_status(3, v)[0], 'error')
+            self.assertEqual(self.gh.verdict_status(2, Path(tmp, 'missing.json')), ('failure', 'INCONCLUSIVE'))
 
 
 if __name__ == '__main__':

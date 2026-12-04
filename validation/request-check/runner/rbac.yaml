@@ -1,0 +1,96 @@
+# Service account for the in-cluster runner, with only what run_check.py needs. Apply before the scale set:
+#   oc apply -f validation/request-check/runner/rbac.yaml
+# Namespaces: arc-runners (runner pods), kaas-demo (check Jobs), kaas-kafka (smoke account, read only except its quota).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: arc-runners
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: kaas-request-check
+  namespace: arc-runners
+---
+# The runner image runs as UID 1001. nonroot-v2 allows that UID and nothing more (no root, no privilege).
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: kaas-request-check-scc
+  namespace: arc-runners
+rules:
+  - apiGroups: [security.openshift.io]
+    resources: [securitycontextconstraints]
+    resourceNames: [nonroot-v2]
+    verbs: [use]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: kaas-request-check-scc
+  namespace: arc-runners
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: kaas-request-check-scc}
+subjects:
+  - {kind: ServiceAccount, name: kaas-request-check, namespace: arc-runners}
+---
+# kaas-demo: create the run's Secret, ConfigMap and two Jobs, read their pods and logs, delete the Secret and ConfigMap.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: kaas-request-check
+  namespace: kaas-demo
+rules:
+  - apiGroups: [batch]
+    resources: [jobs]
+    verbs: [get, list, create, patch]
+  - apiGroups: [""]
+    resources: [secrets, configmaps]
+    verbs: [get, create, patch, delete]
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [get, list]
+  - apiGroups: [""]
+    resources: [pods/log]
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: kaas-request-check
+  namespace: kaas-demo
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: kaas-request-check}
+subjects:
+  - {kind: ServiceAccount, name: kaas-request-check, namespace: arc-runners}
+---
+# kaas-kafka: read the broker pods, the smoke topics, the smoke account's password and the cluster CA.
+# The only write is the kaas-smoke-client quota, which the check sets to the requested values and then restores.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: kaas-request-check
+  namespace: kaas-kafka
+rules:
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [list]
+  - apiGroups: [""]
+    resources: [secrets]
+    resourceNames: [kaas-smoke-client, kaas-dev-cluster-ca-cert]
+    verbs: [get]
+  - apiGroups: [kafka.strimzi.io]
+    resources: [kafkausers]
+    resourceNames: [kaas-smoke-client]
+    verbs: [get, patch]
+  - apiGroups: [kafka.strimzi.io]
+    resources: [kafkatopics]
+    resourceNames: [kaas-dev-smoke-01, kaas-dev-smoke-02, kaas-dev-smoke-03, kaas-dev-smoke-04]
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: kaas-request-check
+  namespace: kaas-kafka
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: kaas-request-check}
+subjects:
+  - {kind: ServiceAccount, name: kaas-request-check, namespace: arc-runners}

@@ -55,6 +55,9 @@ class Oc:
     def apply(self, manifest):
         self.run('apply', '-f', '-', stdin=manifest)
 
+    def create(self, manifest):
+        self.run('create', '-f', '-', stdin=manifest)
+
 
 def log(msg):
     print(f'[{time.strftime("%H:%M:%S")}] {msg}', flush=True)
@@ -145,11 +148,12 @@ def main():
         # Credentials: copied in memory from the operator's Secrets into a run-scoped Secret. Never printed.
         password = oc.json('get', 'secret', SMOKE_USER, '-n', KAFKA_NS)['data']['password']
         ca = oc.json('get', 'secret', f'{CLUSTER}-cluster-ca-cert', '-n', KAFKA_NS)['data']['ca.crt']
-        oc.apply(json.dumps({'apiVersion': 'v1', 'kind': 'Secret', 'type': 'Opaque',
-                             'metadata': {'name': secret_name, 'namespace': ns,
-                                          'labels': {'kaas.example.com/purpose': 'request-check',
-                                                     'kaas.example.com/run-id': run_id}},
-                             'data': {'password': password, 'ca.crt': ca}}))
+        # create, not apply: the runner's account may create and delete Secrets in the namespace but not read them.
+        oc.create(json.dumps({'apiVersion': 'v1', 'kind': 'Secret', 'type': 'Opaque',
+                              'metadata': {'name': secret_name, 'namespace': ns,
+                                           'labels': {'kaas.example.com/purpose': 'request-check',
+                                                      'kaas.example.com/run-id': run_id}},
+                              'data': {'password': password, 'ca.crt': ca}}))
         del password
 
         # 1. Smoke Job: every expected record sent with acks=all, received and checksummed.

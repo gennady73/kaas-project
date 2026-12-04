@@ -1,0 +1,85 @@
+# Runs the request check for one tenant request PR on the in-cluster runner and posts the verdict on the PR.
+#
+# Started by the repository owner only (Actions > Request check > Run workflow, with the PR number).
+# It never runs code from the PR: it checks out main and reads only the PR's request file through the API.
+# See validation/request-check/runner/README.md.
+name: Request check
+
+on:
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Pull request number of the tenant request
+        required: true
+        type: number
+
+permissions:
+  contents: read
+  pull-requests: read
+  statuses: write
+
+# One check at a time: every run shares the kaas-smoke-client test account and its quota.
+concurrency:
+  group: request-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: kaas-request-check
+    timeout-minutes: 30
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      PR: ${{ inputs.pr }}
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Read the request file from the PR
+        id: find
+        run: python3 validation/request-check/runner/gh_check.py resolve --repo "$GITHUB_REPOSITORY" --pr "$PR" --dest "$RUNNER_TEMP/request.yaml"
+
+      - name: Mark the PR as checking
+        run: python3 validation/request-check/runner/gh_check.py status --repo "$GITHUB_REPOSITORY" --sha "${{ steps.find.outputs.sha }}" --target-url "$RUN_URL" --pending
+
+      - name: Run the check
+        id: run
+        run: |
+          set +e
+          python3 validation/request-check/run_check.py \
+            --request "$RUNNER_TEMP/request.yaml" \
+            --run-id "pr${PR}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
+            --out "$RUNNER_TEMP/evidence"
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+
+      - name: Post the verdict on the PR
+        if: always() && steps.find.outputs.sha != ''
+        run: |
+          python3 validation/request-check/runner/gh_check.py status --repo "$GITHUB_REPOSITORY" \
+            --sha "${{ steps.find.outputs.sha }}" --target-url "$RUN_URL" \
+            --exit-code "${{ steps.run.outputs.code || 3 }}" --verdict "$RUNNER_TEMP/evidence/verdict.json"
+
+      - name: Summary
+        if: always() && steps.run.outputs.code != ''
+        run: |
+          {
+            echo "### PR #$PR: ${{ steps.find.outputs.path }}"
+            echo '```json'
+            cat "$RUNNER_TEMP/evidence/verdict.json" 2>/dev/null || echo '{"verdict": "none, the run failed"}'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the evidence
+        if: always() && steps.run.outputs.code != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: request-check-pr${{ inputs.pr }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/evidence
+          retention-days: 30
+
+      - name: Fail unless approved
+        if: steps.run.outputs.code != '0'
+        run: exit 1

@@ -23,6 +23,7 @@ Decides a tenant topic request from evidence. A request is approved only when a 
 | `collect_platform.py` | Topic `Ready`, in-sync replicas and broker restarts from what the run saved | New |
 | `samples/` | An example request and an example evidence record | New |
 | `tests/` | Offline tests | New |
+| `runner/` | Runs the check from GitHub on an in-cluster runner and posts the verdict on the PR. See [runner/README.md](runner/README.md). | New |
 
 The three adapted files keep their original logic. What changed: record count, topic count and deadlines now come from the request instead of being fixed at 16 records, 4 topics and 300 s, and the xk6 path is dropped. The xk6 client stays the tool for the 24-hour simulation.
 
