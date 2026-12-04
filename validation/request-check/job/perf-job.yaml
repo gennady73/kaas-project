@@ -1,0 +1,68 @@
+# Step 2 of a request check: the rate test. Rendered and applied by run_check.py.
+# Runs while the smoke account carries the requested quota. Never prints the password.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: kaas-request-check-${RUN_ID}-perf
+  namespace: ${NAMESPACE}
+  labels:
+    kaas.example.com/purpose: request-check
+    kaas.example.com/run-id: ${RUN_ID}
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: ${PERF_DEADLINE}
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels:
+        kaas.example.com/purpose: request-check
+        kaas.example.com/run-id: ${RUN_ID}
+        kaas.example.com/r2-component: client
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 5
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: perf
+          image: ${KAFKA_IMAGE}
+          workingDir: /tmp
+          env:
+            - {name: HOME, value: /tmp}
+            - {name: LOG_DIR, value: /tmp}
+            - {name: KAFKA_HEAP_OPTS, value: "-Xmx512m"}
+          command: [/bin/bash, -c]
+          args:
+            - |
+              set -u
+              umask 077
+              {
+                echo 'security.protocol=SASL_SSL'
+                echo 'sasl.mechanism=SCRAM-SHA-512'
+                printf 'sasl.jaas.config=org.apache.kafka.common.security.scram.ScramLoginModule required username="%s" password="%s";\n' '${KAFKA_USER}' "$$(cat /credentials/password)"
+                echo 'ssl.truststore.type=PEM'
+                echo 'ssl.truststore.location=/credentials/ca.crt'
+              } > /tmp/client.properties
+              echo 'PERF_BEGIN'
+              /opt/kafka/bin/kafka-producer-perf-test.sh --topic ${PERF_TOPIC} \
+                --num-records ${PERF_RECORDS} --record-size ${PERF_RECORD_SIZE} --throughput ${PERF_RECORDS_PER_SECOND} \
+                --producer.config /tmp/client.properties \
+                --producer-props bootstrap.servers=${BOOTSTRAP} acks=all client.id=${RUN_ID}-perf \
+                --print-metrics 2>&1
+              perf=$$?
+              echo "PERF_END exit=$$perf"
+              rm -f /tmp/client.properties
+              exit $$perf
+          resources:
+            requests: {cpu: 500m, memory: 512Mi}
+            limits: {cpu: "2", memory: 1Gi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: credentials, mountPath: /credentials, readOnly: true}
+      volumes:
+        - name: credentials
+          secret: {secretName: kaas-request-check-${RUN_ID}, defaultMode: 0400}

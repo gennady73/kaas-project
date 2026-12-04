@@ -10,6 +10,8 @@ import java.util.*;
 import java.util.concurrent.TimeUnit;
 import org.apache.kafka.clients.producer.*;
 import org.apache.kafka.clients.consumer.*;
+import org.apache.kafka.clients.admin.*;
+import org.apache.kafka.common.TopicPartitionInfo;
 import org.apache.kafka.common.serialization.*;
 
 class Smoke {
@@ -75,6 +77,13 @@ class Smoke {
    // Keep polling a few seconds after the last receipt to catch duplicates.
    long settle=Math.min(consumerStop,elapsed()+env("SETTLE_MS",10000));while(elapsed()<settle){for(var e:consumers.entrySet())read(e.getKey(),e.getValue());}
    if(seen.size()==expected.size()&&errors==0)for(var e:consumers.entrySet()){e.getValue().commitSync(Duration.ofSeconds(3));event("offsets_committed","\"topic\":"+quote(e.getKey()));}
+   // Replica state of the smoke topics, read with the Admin API (needs only topic Describe).
+   // Reported separately: a failure here leaves the platform facts missing but does not fail delivery.
+   try(Admin admin=Admin.create(common)){
+    for(TopicDescription td:admin.describeTopics(consumers.keySet()).allTopicNames().get(10,TimeUnit.SECONDS).values())
+     for(TopicPartitionInfo pi:td.partitions())
+      event("replicas","\"topic\":"+quote(td.name())+",\"partition\":"+pi.partition()+",\"replicas\":"+pi.replicas().size()+",\"isr\":"+pi.isr().size());
+   }catch(Exception e){event("replicas_unavailable","\"detail\":"+quote(e.toString().replace(password,"[REDACTED]")));}
   }catch(Exception e){errors++;event("error","\"detail\":"+quote(e.toString().replace(password,"[REDACTED]")));}
   finally{
    for(var p:producers.values())try{p.close(Duration.ofSeconds(1));}catch(Exception e){errors++;}
