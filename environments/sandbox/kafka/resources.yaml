@@ -95,6 +95,16 @@ spec:
         -Xms: 128m
         -Xmx: 256m
     userOperator: *id001
+  kafkaExporter:
+    topicRegex: kaas-sbx-.*
+    groupRegex: .*
+    resources:
+      requests:
+        cpu: 50m
+        memory: 64Mi
+      limits:
+        cpu: 200m
+        memory: 256Mi
   cruiseControl:
     resources:
       requests:
