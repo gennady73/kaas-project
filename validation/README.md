@@ -10,7 +10,7 @@ Tests that check a request, or the platform itself, before a decision. Nothing h
 
 ## Request smoke test
 
-**Why.** A topic request names partitions, retention, message size and expected rate. Before approval, the platform owner proves the cluster can deliver that, under the tenant quotas, without touching the tenant's real topic. The result is evidence for approving or rejecting the request.
+**Why.** A topic request names partitions, retention, message size and expected rate. Before approval, the platform owner proves the cluster can deliver that, under the tenant quotas, without touching the tenant's real topic. The result is the evidence that approves or rejects the request.
 
 **When.** Every new topic request, and every request that changes a topic's settings or a tenant's quotas.
 
@@ -19,8 +19,39 @@ Tests that check a request, or the platform itself, before a decision. Nothing h
 1. Set the four topics in `request-smoke/topics.yaml` to the settings the request asks for.
 2. `oc apply -f validation/request-smoke/` creates the four topics and the `kaas-smoke-client` account.
 3. Run a short producer and consumer as `kaas-smoke-client` at the requested message size and rate. Record what was sent, what was received, the latency and any throttling. The test client used for the November runs is not in this repository yet.
-4. Attach the record to the request, then approve or reject.
+4. Write the evidence record (below) and attach it to the request pull request.
 5. `oc delete -f validation/request-smoke/` removes the topics and the account.
+
+### The evidence decides
+
+The evidence record is the trigger for the decision. The platform owner does not approve on judgement alone: a request whose evidence passes every check is approved, and one that fails any check is rejected with the record as the reason. A request without a record is not reviewed.
+
+Evidence record, one per run, kept with the request:
+
+| Field | Example |
+|---|---|
+| Request | tenant, topic name, pull request link |
+| Requested settings | partitions, retention, max message size, expected rate |
+| Run | run ID, start and end time, client version |
+| Sent / acknowledged / received | 1000 / 1000 / 1000 |
+| Largest message sent | 2.9 MiB |
+| Producer and consumer throttle time | 0 ms |
+| Consumer lag at end | 0 |
+| Topic `Ready` and in-sync replicas at end | True, 2 of 2 |
+| Result | PASS or FAIL, with the failed check named |
+
+Checks (proposed; adjust before first use):
+
+| Check | Pass when |
+|---|---|
+| Delivery | Every acknowledged message was received, with no duplicates by event ID |
+| Durability | Every send used `acks=all` and succeeded with 2 in-sync replicas |
+| Size | The largest requested message size was sent and received |
+| Rate | The requested rate was held for the run without throttling beyond the tenant quota |
+| Catch-up | Consumer lag returned to 0 within one minute of the last send |
+| Health | No broker restart and no under-replicated partition during the run |
+
+Today the record is filled in by hand and the decision is made by the platform owner reading it. Later, the same checks can run as a required check on the request pull request, so a failing record blocks the merge on its own.
 
 The account can only reach topics and groups that start with `kaas-dev-smoke-`, so it can never read or write a tenant's data.
 
