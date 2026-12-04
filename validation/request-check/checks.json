@@ -1,0 +1,18 @@
+{
+  "comment": "Proposed thresholds. Change them here, not in the code. Platform limits mirror docs/service-contract.md.",
+  "platform_limits": {
+    "broker_max_message_bytes": 3145728,
+    "max_retention_hours": 6,
+    "max_partitions": 12,
+    "max_producer_quota_bytes_per_second": 1048576,
+    "max_consumer_quota_bytes_per_second": 4194304
+  },
+  "checks": {
+    "min_in_sync_replicas": 2,
+    "rate_min_fraction_of_expected": 0.95,
+    "max_producer_throttle_ms": 0,
+    "max_seconds_to_zero_lag": 60,
+    "max_broker_restarts": 0,
+    "max_under_replicated_partitions": 0
+  }
+}

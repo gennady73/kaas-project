@@ -1,2 +1,3 @@
 examples/orders-warehouse/orders-warehouse
 *.kubeconfig
+__pycache__/

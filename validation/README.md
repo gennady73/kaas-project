@@ -4,7 +4,7 @@ Tests that check a request, or the platform itself, before a decision. Nothing h
 
 | Test | Use it | Who | Files |
 |---|---|---|---|
-| Request smoke test | Before approving a topic request | Platform owner | [`request-smoke/`](request-smoke/) |
+| Request smoke test | Before approving a topic request | Platform owner | [`request-smoke/`](request-smoke/), checked by [`request-check/`](request-check/README.md) |
 | 24-hour activity simulation (proposed) | Before raising quotas, onboarding a large tenant, or after a Kafka upgrade | Operations, with the platform owner | Not built yet |
 | Evidence store dashboard | While test results are kept in the evidence store | Operations | [`evidence-sink/`](evidence-sink/) |
 
@@ -18,7 +18,7 @@ Tests that check a request, or the platform itself, before a decision. Nothing h
 
 1. Set the four topics in `request-smoke/topics.yaml` to the settings the request asks for.
 2. `oc apply -f validation/request-smoke/` creates the four topics and the `kaas-smoke-client` account.
-3. Run a short producer and consumer as `kaas-smoke-client` at the requested message size and rate. Record what was sent, what was received, the latency and any throttling. The test client used for the November runs is not in this repository yet.
+3. Run a short producer and consumer as `kaas-smoke-client` at the requested message size and rate. Record what was sent, what was received, the latency and any throttling. The client is [`request-check/Smoke.java`](request-check/Smoke.java).
 4. Write the evidence record (below) and attach it to the request pull request.
 5. `oc delete -f validation/request-smoke/` removes the topics and the account.
 
@@ -51,7 +51,7 @@ Checks (proposed; adjust before first use):
 | Catch-up | Consumer lag returned to 0 within one minute of the last send |
 | Health | No broker restart and no under-replicated partition during the run |
 
-Today the record is filled in by hand and the decision is made by the platform owner reading it. Later, the same checks can run as a required check on the request pull request, so a failing record blocks the merge on its own.
+The record format and the evaluator are in [`request-check/`](request-check/README.md); `evaluate.py` turns a record into APPROVE, REJECT or INCONCLUSIVE. Later, the same checks can run as a required check on the request pull request, so a failing record blocks the merge on its own.
 
 The account can only reach topics and groups that start with `kaas-dev-smoke-`, so it can never read or write a tenant's data.
 

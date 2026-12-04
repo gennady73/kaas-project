@@ -1,0 +1,51 @@
+{
+  "schema": "request-evidence/v1",
+  "request": {
+    "tenant": "c",
+    "topic": "kaas-sbx-c-orders",
+    "pull_request": 12,
+    "partitions": 3,
+    "retention_hours": 6,
+    "max_message_bytes": 1048576,
+    "expected_peak_bytes_per_second": 32768,
+    "producer_quota_bytes_per_second": 65536,
+    "consumer_quota_bytes_per_second": 262144
+  },
+  "run": {
+    "run_id": "req-c-20261205-1010",
+    "start": "2026-12-05T10:10:00Z",
+    "end": "2026-12-05T10:19:30Z",
+    "image": "registry.redhat.io/amq-streams/kafka-42-rhel9@sha256:ce7dc91b664600c6f06e1df3d6b56a4684bb779865d9c28b4df648addd89189d",
+    "job": "kaas-demo/kaas-request-check-req-c-20261205-1010",
+    "client_user": "kaas-smoke-client",
+    "client_producer_quota_bytes_per_second": 65536,
+    "perf_record_size_bytes": 1048576,
+    "perf_target_rate_bytes_per_second": 32768
+  },
+  "delivery": {
+    "status": "PASS",
+    "expected": 16,
+    "acknowledged": 16,
+    "received": 16,
+    "duplicates": 0,
+    "max_value_bytes_sent": 1048576,
+    "acks_all": true,
+    "errors": []
+  },
+  "rate": {
+    "records_sent": 9,
+    "achieved_rate_bytes_per_s": 33010,
+    "latency_ms_avg": 41.2,
+    "latency_ms_p99": 120,
+    "producer_throttle_ms_max": 0.0
+  },
+  "platform": {
+    "lag_at_end": 0,
+    "lag_zero_after_s": 4,
+    "topic_ready": true,
+    "isr_min": 2,
+    "broker_restarts_delta": 0,
+    "under_replicated_max": 0
+  },
+  "evidence_sha256": {}
+}

@@ -1,0 +1,15 @@
+{
+  "tenant": "c",
+  "pull_request": 12,
+  "stream": {
+    "topic": "kaas-sbx-c-orders",
+    "partitions": 3,
+    "retention_hours": 6,
+    "maximum_value_bytes": 1048576,
+    "expected_peak_bytes_per_second": 32768
+  },
+  "quotas": {
+    "producer_bytes_per_second": 65536,
+    "consumer_bytes_per_second": 262144
+  }
+}
