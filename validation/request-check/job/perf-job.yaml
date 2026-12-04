@@ -1,4 +1,4 @@
-# Step 2 of a request check: rate test and topic description. Rendered and applied by run_check.py.
+# Step 2 of a request check: the rate test. Rendered and applied by run_check.py.
 # Runs while the smoke account carries the requested quota. Never prints the password.
 apiVersion: batch/v1
 kind: Job
@@ -53,10 +53,6 @@ spec:
                 --print-metrics 2>&1
               perf=$$?
               echo "PERF_END exit=$$perf"
-              echo 'DESCRIBE_BEGIN'
-              /opt/kafka/bin/kafka-topics.sh --bootstrap-server ${BOOTSTRAP} --command-config /tmp/client.properties \
-                --describe --topic '${SMOKE_TOPIC_REGEX}' 2>&1
-              echo "DESCRIBE_END exit=$$?"
               rm -f /tmp/client.properties
               exit $$perf
           resources:

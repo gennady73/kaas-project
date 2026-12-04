@@ -3,17 +3,17 @@
 
   broker pods before and after   -> broker_restarts_delta
   smoke KafkaTopics (oc get -o json) -> topic_ready
-  kafka-topics.sh --describe output -> isr_min, under_replicated_max
+  smoke client replicas events  -> isr_min, under_replicated_max (Admin API, read at the end of the smoke run)
 """
 import argparse
-import re
+import json
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import SMOKE_TOPICS, read_json, write_json  # noqa: E402
 
-PARTITION = re.compile(r'Topic:\s*(\S+)\s+Partition:\s*(\d+)\s+Leader:\s*(-?\d+)\s+Replicas:\s*([\d,]+)\s+Isr:\s*([\d,]*)')
+MARK = 'SMOKE_EVENT '
 
 
 def restarts(pods):
@@ -41,17 +41,21 @@ def topics_ready(topics, names=SMOKE_TOPICS):
                    for c in found[n].get('status', {}).get('conditions', [])) for n in names)
 
 
-def replicas(describe_text, names=SMOKE_TOPICS):
-    rows = [m for m in PARTITION.finditer(describe_text) if m.group(1) in names]
-    if {m.group(1) for m in rows} != set(names):
+def replicas(smoke_log, names=SMOKE_TOPICS):
+    """Lowest in-sync replica count and number of under-replicated partitions across the smoke topics."""
+    rows = []
+    for line in smoke_log.splitlines():
+        if line.startswith(MARK):
+            event = json.loads(line[len(MARK):])
+            if event.get('type') == 'replicas' and event.get('topic') in names:
+                rows.append(event)
+    if {r['topic'] for r in rows} != set(names):
         return None, None
-    isr = [len([x for x in m.group(5).split(',') if x]) for m in rows]
-    under = sum(1 for m in rows if len([x for x in m.group(5).split(',') if x]) < len(m.group(4).split(',')))
-    return min(isr), under
+    return min(r['isr'] for r in rows), sum(1 for r in rows if r['isr'] < r['replicas'])
 
 
-def collect(pods_before, pods_after, topics, describe_text):
-    isr_min, under = replicas(describe_text)
+def collect(pods_before, pods_after, topics, smoke_log):
+    isr_min, under = replicas(smoke_log)
     return {'topic_ready': topics_ready(topics), 'isr_min': isr_min, 'under_replicated_max': under,
             'broker_restarts_delta': restart_delta(pods_before, pods_after),
             'lag_at_end': None, 'lag_zero_after_s': None}
@@ -59,10 +63,10 @@ def collect(pods_before, pods_after, topics, describe_text):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    for name in ('pods-before', 'pods-after', 'topics', 'describe', 'output'):
+    for name in ('pods-before', 'pods-after', 'topics', 'smoke-log', 'output'):
         p.add_argument('--' + name, type=Path, required=True)
     a = p.parse_args()
-    write_json(a.output, collect(read_json(a.pods_before), read_json(a.pods_after), read_json(a.topics), a.describe.read_text()))
+    write_json(a.output, collect(read_json(a.pods_before), read_json(a.pods_after), read_json(a.topics), a.smoke_log.read_text()))
 
 
 if __name__ == '__main__':

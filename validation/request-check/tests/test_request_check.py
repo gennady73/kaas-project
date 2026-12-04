@@ -123,6 +123,8 @@ def synthetic_run(cases, drop_receipt=None, duplicate=None):
                 lines.append(receipt)
     for t in sorted({r['topic'] for r in cases['records']}):
         lines.append(ev('offsets_committed', topic=t))
+    for t in sorted({r['topic'] for r in cases['records']}):
+        lines.append(ev('replicas', topic=t, partition=0, replicas=2, isr=2))
     lines.append(ev('end', status='PASS', clean_shutdown=True, elapsed_ms=120000))
     observation = {'job': {'status': {'succeeded': 1, 'startTime': '2026-12-05T10:10:00Z',
                                       'conditions': [{'type': 'Complete', 'status': 'True'}]}},
@@ -241,7 +243,7 @@ class JobAndPlatform(unittest.TestCase):
         perf = run_check.render(HERE / 'job' / 'perf-job.yaml', RUN_ID='req-c-tpl', NAMESPACE='kaas-demo',
                                 KAFKA_IMAGE='img', KAFKA_USER='kaas-smoke-client', BOOTSTRAP='b:9093',
                                 PERF_TOPIC='kaas-dev-smoke-01', PERF_RECORDS=3840, PERF_RECORD_SIZE=1024,
-                                PERF_RECORDS_PER_SECOND=32, PERF_DEADLINE=240, SMOKE_TOPIC_REGEX='kaas-dev-smoke-0[1-4]')
+                                PERF_RECORDS_PER_SECOND=32, PERF_DEADLINE=240)
         job = yaml.safe_load(perf)
         script = job['spec']['template']['spec']['containers'][0]['args'][0]
         self.assertIn('--throughput 32', script)
@@ -259,10 +261,10 @@ class JobAndPlatform(unittest.TestCase):
             return {'metadata': {'name': n}, 'status': {'conditions': [{'type': 'Ready', 'status': 'True'}]}}
         self.assertTrue(collect_platform.topics_ready({'items': [ready(t) for t in collect_platform.SMOKE_TOPICS]}))
         self.assertIsNone(collect_platform.topics_ready({'items': [ready('kaas-dev-smoke-01')]}))
-        describe = ''.join(f'\tTopic: {t}\tPartition: 0\tLeader: 1\tReplicas: 1,2\tIsr: 1,2\tElr: \tLastKnownElr: \n'
-                           for t in collect_platform.SMOKE_TOPICS)
-        self.assertEqual(collect_platform.replicas(describe), (2, 0))
-        self.assertEqual(collect_platform.replicas(describe.replace('Isr: 1,2', 'Isr: 1', 1)), (1, 1))
+        cases = prepare_cases.prepare(REQUEST, CONFIG['platform_limits'], 'req-c-rep', 3)
+        log, _ = synthetic_run(cases)
+        self.assertEqual(collect_platform.replicas(log), (2, 0))
+        self.assertEqual(collect_platform.replicas(log.replace('"isr": 2', '"isr": 1', 1)), (1, 1))
         self.assertEqual(collect_platform.replicas(''), (None, None))
 
 
@@ -292,6 +294,8 @@ class Driver(unittest.TestCase):
             self.assertEqual(state['patches'][0], {'spec': {'quotas': {'producerByteRate': 65536, 'consumerByteRate': 262144}}})
             self.assertEqual(state['patches'][-1], {'spec': {'quotas': None}})
             self.assertIn(['secret', 'kaas-request-check-req-c-fake'], state['deleted'])
+            self.assertIn(['configmap', 'kaas-request-check-req-c-fake'], state['deleted'])
+            self.assertEqual(json.loads((tmp / 'out' / 'record.json').read_text())['platform']['isr_min'], 2)
             self.assertNotIn('c2VjcmV0', run.stdout + run.stderr)
             self.assertNotIn('c2VjcmV0', ''.join(f.read_text() for f in (tmp / 'out').iterdir()))
 

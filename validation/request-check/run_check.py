@@ -2,10 +2,10 @@
 """Run one request check against the cluster and print the verdict. Needs `oc`, logged in as a platform owner.
 
 What it changes on the cluster, all labelled kaas.example.com/run-id=<run>:
-  - in kaas-demo: one Secret (smoke account password and Kafka CA), one ConfigMap, two Jobs
+  - in kaas-demo: one Secret (smoke account password and Kafka CA) and one ConfigMap, both deleted at the end, and two Jobs
   - KafkaUser kaas-kafka/kaas-smoke-client: quotas set to the requested values during the rate test,
     then restored to what they were
-The Secret is deleted at the end, also on failure. The Jobs clean themselves up after 24 hours.
+The Secret and ConfigMap are deleted at the end, also on failure. The Jobs clean themselves up after 24 hours.
 It never prints the password.
 
 Steps: request limits -> expected records -> smoke Job -> requested quota -> perf Job -> quota restored
@@ -174,24 +174,23 @@ def main():
         run['client_producer_quota_bytes_per_second'] = oc.json('get', 'kafkauser', SMOKE_USER, '-n', KAFKA_NS)['spec']['quotas']['producerByteRate']
         log(f'quota {quotas} applied; perf Job: {per_second} records/s of {size} B for {a.perf_seconds} s')
 
-        # 3. Perf Job: the expected peak rate under that quota, then a topic description.
+        # 3. Perf Job: the expected peak rate under that quota.
         perf_name = f'kaas-request-check-{run_id}-perf'
         oc.apply(render(HERE / 'job' / 'perf-job.yaml', RUN_ID=run_id, NAMESPACE=ns, KAFKA_IMAGE=image,
                         KAFKA_USER=SMOKE_USER, BOOTSTRAP=BOOTSTRAP, PERF_TOPIC=SMOKE_TOPICS[0],
                         PERF_RECORDS=per_second * a.perf_seconds, PERF_RECORD_SIZE=size,
-                        PERF_RECORDS_PER_SECOND=per_second, PERF_DEADLINE=a.perf_seconds + 120,
-                        SMOKE_TOPIC_REGEX='kaas-dev-smoke-0[1-4]'))
+                        PERF_RECORDS_PER_SECOND=per_second, PERF_DEADLINE=a.perf_seconds + 120))
         wait_job(oc, ns, perf_name, a.perf_seconds + 150)
         perf_log = oc.run('logs', f'job/{perf_name}', '-n', ns, check=False)
-        (out / 'perf.log').write_text(perf_log.split('DESCRIBE_BEGIN')[0])
-        (out / 'describe.txt').write_text(perf_log.split('DESCRIBE_BEGIN')[-1] if 'DESCRIBE_BEGIN' in perf_log else '')
+        (out / 'perf.log').write_text(perf_log)
     finally:
         if quota_changed:
             oc.run('patch', 'kafkauser', SMOKE_USER, '-n', KAFKA_NS, '--type', 'merge', '-p',
                    json.dumps({'spec': {'quotas': original_quotas}}), check=False)
             log('smoke account quota restored')
         oc.run('delete', 'secret', secret_name, '-n', ns, '--ignore-not-found', check=False)
-        log('run Secret deleted')
+        oc.run('delete', 'configmap', secret_name, '-n', ns, '--ignore-not-found', check=False)
+        log('run Secret and ConfigMap deleted')
 
     run['end'] = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
     write_json(out / 'run.json', run)
@@ -202,7 +201,7 @@ def main():
     delivery = reconcile.reconcile(cases, (out / 'smoke.log').read_text(), read_json(out / 'smoke-observation.json'))
     write_json(out / 'delivery.json', delivery)
     platform = collect_platform.collect(read_json(out / 'pods-before.json'), read_json(out / 'pods-after.json'),
-                                        topics, (out / 'describe.txt').read_text())
+                                        topics, (out / 'smoke.log').read_text())
     write_json(out / 'platform.json', platform)
     record = build_record.build(request, run, delivery, (out / 'perf.log').read_text(), platform)
     import hashlib

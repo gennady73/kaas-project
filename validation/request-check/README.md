@@ -56,15 +56,15 @@ python3 validation/request-check/run_check.py \
 It needs Python 3 with PyYAML when the request is YAML. It takes about 6 minutes and runs these steps:
 
 1. **Request limits.** A request the platform cannot meet is rejected here, before anything touches the cluster.
-2. **Smoke Job** in `kaas-demo` (`kaas-request-check-<run>-smoke`). The client sends each expected record once with `acks=all`, reads it back, checks it and commits. It runs at most 300 s.
+2. **Smoke Job** in `kaas-demo` (`kaas-request-check-<run>-smoke`). The client sends each expected record once with `acks=all`, reads it back, checks it and commits. It then reads the smoke topics' replicas through the Admin API, which needs only the Describe permission the smoke account already has. It runs at most 300 s.
 3. **Requested quota.** `kaas-smoke-client` gets the requested producer and consumer quotas, so the rate test meets the same limit as the tenant would.
-4. **Perf Job** (`kaas-request-check-<run>-perf`). `kafka-producer-perf-test` sends at the expected peak rate for 120 s, then `kafka-topics --describe` lists the smoke topics' replicas.
-5. **Cleanup.** The original quota is restored and the run Secret is deleted, also when a step fails.
+4. **Perf Job** (`kaas-request-check-<run>-perf`). `kafka-producer-perf-test` sends at the expected peak rate for 120 s.
+5. **Cleanup.** The original quota is restored and the run Secret and ConfigMap are deleted, also when a step fails.
 6. **Evidence and verdict.** The record and verdict are written to `--out`, and the exit code is the verdict's.
 
-What it changes on the cluster: one Secret (deleted at the end), one ConfigMap and two Jobs in `kaas-demo`, all labelled `kaas.example.com/run-id=<run>`, plus the smoke account's quota for the length of the rate test. The Jobs remove themselves after 24 hours. The pods carry the `kaas.example.com/r2-component: client` label, whose NetworkPolicy allows only DNS and Kafka on port 9093. They use the broker's own AMQ Streams image, and no service account token is mounted. The password goes from Secret to Secret and is never printed or saved.
+What it changes on the cluster: one Secret and one ConfigMap (both deleted at the end) and two Jobs in `kaas-demo`, all labelled `kaas.example.com/run-id=<run>`, plus the smoke account's quota for the length of the rate test. The Jobs remove themselves after 24 hours. The pods carry the `kaas.example.com/r2-component: client` label, whose NetworkPolicy allows only DNS and Kafka on port 9093. They use the broker's own AMQ Streams image, and no service account token is mounted. The password goes from Secret to Secret and is never printed or saved.
 
-Lag is measured by the smoke client itself, because the Kafka Exporter only watches `kaas-sbx-*` topics. Replicas and under-replicated partitions are read once, at the end of the run.
+Lag is measured by the smoke client itself, because the Kafka Exporter only watches `kaas-sbx-*` topics. Replicas and under-replicated partitions are read once, at the end of the smoke run.
 
 ## Run the tests
 

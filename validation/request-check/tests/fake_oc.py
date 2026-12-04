@@ -44,15 +44,15 @@ def smoke_log():
         ev('received', group=group, partition=0, offset=off, valid=True, **c)
     for topic in sorted(offsets):
         ev('offsets_committed', topic=topic)
+    for topic in sorted(offsets):
+        ev('replicas', topic=topic, partition=0, replicas=2, isr=2)
     ev('end', status='PASS', clean_shutdown=True, elapsed_ms=60000)
     return '\n'.join(lines) + '\n'
 
 
 PERF = ('PERF_BEGIN\n3840 records sent, 32.0 records/sec (0.03 MB/sec), 12.0 ms avg latency, 90.0 ms max latency, '
         '9 ms 50th, 30 ms 95th, 60 ms 99th, 90 ms 99.9th.\n'
-        'producer-metrics:produce-throttle-time-max:{client-id=x}  : 0.000\nPERF_END exit=0\nDESCRIBE_BEGIN\n'
-        + ''.join(f'\tTopic: kaas-dev-smoke-0{i}\tPartition: 0\tLeader: 1\tReplicas: 1,2\tIsr: 1,2\n' for i in range(1, 5))
-        + 'DESCRIBE_END exit=0\n')
+        'producer-metrics:produce-throttle-time-max:{client-id=x}  : 0.000\nPERF_END exit=0\n')
 
 verb = args[0]
 if verb == 'apply':
