@@ -1,0 +1,73 @@
+# Smoke-test topics for checking a topic request before approval. Spec copied as is; the purpose label is added.
+# Copied from the live sandbox objects kaas-kafka/kaas-dev-smoke-01..04 (created 2026-11-23).
+# Settings match the default tenant topic: RF 2, min ISR 2, 6 h retention, 3 MiB messages.
+# Not managed by any Argo Application. Apply by hand for a test run, delete afterwards.
+# For a request with different settings, edit config here to match the request before applying.
+---
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaTopic
+metadata:
+  name: kaas-dev-smoke-01
+  namespace: kaas-kafka
+  labels:
+    strimzi.io/cluster: kaas-dev
+    kaas.example.com/purpose: request-smoke
+spec:
+  partitions: 1
+  replicas: 2
+  config:
+    cleanup.policy: delete
+    max.message.bytes: 3145728
+    min.insync.replicas: 2
+    retention.ms: 21600000
+---
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaTopic
+metadata:
+  name: kaas-dev-smoke-02
+  namespace: kaas-kafka
+  labels:
+    strimzi.io/cluster: kaas-dev
+    kaas.example.com/purpose: request-smoke
+spec:
+  partitions: 1
+  replicas: 2
+  config:
+    cleanup.policy: delete
+    max.message.bytes: 3145728
+    min.insync.replicas: 2
+    retention.ms: 21600000
+---
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaTopic
+metadata:
+  name: kaas-dev-smoke-03
+  namespace: kaas-kafka
+  labels:
+    strimzi.io/cluster: kaas-dev
+    kaas.example.com/purpose: request-smoke
+spec:
+  partitions: 1
+  replicas: 2
+  config:
+    cleanup.policy: delete
+    max.message.bytes: 3145728
+    min.insync.replicas: 2
+    retention.ms: 21600000
+---
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaTopic
+metadata:
+  name: kaas-dev-smoke-04
+  namespace: kaas-kafka
+  labels:
+    strimzi.io/cluster: kaas-dev
+    kaas.example.com/purpose: request-smoke
+spec:
+  partitions: 1
+  replicas: 2
+  config:
+    cleanup.policy: delete
+    max.message.bytes: 3145728
+    min.insync.replicas: 2
+    retention.ms: 21600000

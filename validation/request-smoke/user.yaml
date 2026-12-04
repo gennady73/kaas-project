@@ -1,0 +1,25 @@
+# Smoke-test client account. Spec copied as is; the purpose label is added. Copied from the live sandbox object kaas-kafka/kaas-smoke-client (created 2026-11-23).
+# SCRAM-SHA-512. Can read and write only topics and groups starting with kaas-dev-smoke-.
+# Strimzi writes its password to Secret kaas-kafka/kaas-smoke-client. Never copy that Secret into Git.
+# Not managed by any Argo Application.
+---
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaUser
+metadata:
+  name: kaas-smoke-client
+  namespace: kaas-kafka
+  labels:
+    strimzi.io/cluster: kaas-dev
+    kaas.example.com/purpose: request-smoke
+spec:
+  authentication:
+    type: scram-sha-512
+  authorization:
+    type: simple
+    acls:
+      - resource: {type: topic, name: kaas-dev-smoke-, patternType: prefix}
+        operations: [Read, Write, Describe]
+      - resource: {type: group, name: kaas-dev-smoke-, patternType: prefix}
+        operations: [Read, Describe]
+      - resource: {type: cluster}
+        operations: [IdempotentWrite]

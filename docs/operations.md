@@ -22,6 +22,10 @@ You watch the service, coordinate changes and lead incidents. Platform fixes con
 
 Be careful with changes to retention, partitions and credentials: they can't simply be reverted with Git.
 
+## Capacity checks
+
+Before raising a tenant's quotas, onboarding a much larger tenant, or after a Kafka upgrade, plan a [24-hour activity simulation](../validation/README.md#24-hour-activity-simulation-proposed) with Platform. It is proposed and not built yet.
+
 ## Incidents
 
 1. **Scope it:** time range, topic and group, business impact, and how much of the 6-hour retention is left.

@@ -16,6 +16,7 @@ All of them sync manually: no auto-sync, no prune. They are defined in [`gitops/
 ## Onboard a tenant
 
 1. **Review the request** (a filled-in `tenants/template/request.yaml.template`).
+   Before approving, run the [request smoke test](../validation/README.md#request-smoke-test) with the requested topic settings, and attach its result to the request.
 2. **Write the resources** in a new `environments/sandbox/tenants/<x>/` folder, using [`topic.yaml.template`](../tenants/template/topic.yaml.template) and [`user.yaml.template`](../tenants/template/user.yaml.template):
    - **Topic:** partitions, RF 2, `min.insync.replicas` 2, retention, maximum message size.
    - **Users:** a separate producer and consumer. Use literal topic and group ACLs, and quotas.
