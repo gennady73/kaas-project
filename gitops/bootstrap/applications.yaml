@@ -1,0 +1,136 @@
+# Argo CD Applications for the KaaS sandbox. Manual sync only: no automated policy, no prune.
+# To roll out a change, set targetRevision to the reviewed commit, oc apply this file, then sync by hand.
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kaas-demo-kafka
+  namespace: openshift-gitops
+spec:
+  project: kaas-demo-kafka
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kaas-kafka
+  source:
+    repoURL: https://github.com/gennady73/kaas-project.git
+    targetRevision: f3b6c8257f8e4ffbfa0befbbd2e0aeaab7b7a8c9
+    path: environments/sandbox/kafka
+  syncPolicy:
+    syncOptions:
+      - FailOnSharedResource=true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kaas-c5-postgres
+  namespace: openshift-gitops
+spec:
+  project: kaas-c5-registry
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kaas-c5-registry
+  source:
+    repoURL: https://github.com/gennady73/kaas-project.git
+    targetRevision: f3b6c8257f8e4ffbfa0befbbd2e0aeaab7b7a8c9
+    path: environments/sandbox/registry/postgres
+  ignoreDifferences:
+    - group: ""
+      kind: ConfigMap
+      name: registry-db-ca
+      namespace: kaas-c5-registry
+      jsonPointers:
+        - /data
+  syncPolicy:
+    syncOptions:
+      - FailOnSharedResource=true
+      - RespectIgnoreDifferences=true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kaas-c5-registry
+  namespace: openshift-gitops
+spec:
+  project: kaas-c5-registry
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kaas-c5-registry
+  source:
+    repoURL: https://github.com/gennady73/kaas-project.git
+    targetRevision: f3b6c8257f8e4ffbfa0befbbd2e0aeaab7b7a8c9
+    path: environments/sandbox/registry/application
+  syncPolicy:
+    syncOptions:
+      - FailOnSharedResource=true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kaas-demo-observability
+  namespace: openshift-gitops
+spec:
+  project: kaas-demo-observability
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kaas-kafka
+  source:
+    repoURL: https://github.com/gennady73/kaas-project.git
+    targetRevision: f3b6c8257f8e4ffbfa0befbbd2e0aeaab7b7a8c9
+    path: environments/sandbox/monitoring/collection
+  syncPolicy:
+    syncOptions:
+      - FailOnSharedResource=true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kaas-dashboard-recordings
+  namespace: openshift-gitops
+spec:
+  project: kaas-dashboard-recordings
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kaas-kafka
+  source:
+    repoURL: https://github.com/gennady73/kaas-project.git
+    targetRevision: f3b6c8257f8e4ffbfa0befbbd2e0aeaab7b7a8c9
+    path: environments/sandbox/monitoring/recording-rules
+  syncPolicy:
+    syncOptions:
+      - FailOnSharedResource=true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kaas-sbx-tenants-a
+  namespace: openshift-gitops
+spec:
+  project: kaas-sbx-tenants-a
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kaas-kafka
+  source:
+    repoURL: https://github.com/gennady73/kaas-project.git
+    targetRevision: f3b6c8257f8e4ffbfa0befbbd2e0aeaab7b7a8c9
+    path: environments/sandbox/tenants/a
+  syncPolicy:
+    syncOptions:
+      - FailOnSharedResource=true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kaas-sbx-tenants-b
+  namespace: openshift-gitops
+spec:
+  project: kaas-sbx-tenants-b
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kaas-kafka
+  source:
+    repoURL: https://github.com/gennady73/kaas-project.git
+    targetRevision: f3b6c8257f8e4ffbfa0befbbd2e0aeaab7b7a8c9
+    path: environments/sandbox/tenants/b
+  syncPolicy:
+    syncOptions:
+      - FailOnSharedResource=true
