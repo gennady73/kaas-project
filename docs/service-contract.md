@@ -35,6 +35,7 @@ Contacts, support hours and a backup responder are not assigned yet. Fill them i
 - **Missing:**
   - alert notification routing (alert rules exist; nothing is sent)
   - consumer-lag metrics
+  - alert delivery
   - outside-cluster access
   - a standard serializer (the example uses a custom envelope)
   - per-tenant namespaces

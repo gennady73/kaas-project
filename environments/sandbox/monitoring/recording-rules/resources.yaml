@@ -45,3 +45,22 @@ spec:
       labels:
         kaas_service: kaas-dev
         kaas_use: dashboard-only
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: kaas-consumer-lag
+  namespace: kaas-kafka
+spec:
+  groups:
+  - name: kaas-consumer-lag
+    interval: 30s
+    rules:
+    - record: kaas:consumergroup_lag
+      expr: max by (consumergroup, topic) (kafka_consumergroup_lag{namespace="kaas-kafka",kaas_cluster="kaas-dev",kaas_component="kafka-exporter"})
+      labels:
+        kaas_service: kaas-dev
+    - record: kaas:kafka_exporter_up
+      expr: max(up{namespace="kaas-kafka",kaas_cluster="kaas-dev",kaas_component="kafka-exporter"}) or vector(0)
+      labels:
+        kaas_service: kaas-dev
