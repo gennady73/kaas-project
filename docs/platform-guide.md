@@ -11,7 +11,7 @@ You configure the service and give teams access. You don't decide what events me
 | `kaas-demo-observability` / `kaas-dashboard-recordings` | `environments/sandbox/monitoring/{collection,recording-rules}` |
 | `kaas-sbx-tenants-a` / `kaas-sbx-tenants-b` | `environments/sandbox/tenants/{a,b}` |
 
-All of them sync manually: no auto-sync, no prune. Their sources are pinned to commits of this repo; see [`gitops/`](../gitops/) for how to apply and update them.
+All of them sync manually: no auto-sync, no prune. They are defined in [`gitops/bootstrap/`](../gitops/bootstrap/) and pinned to commits of this repo; see [`gitops/README.md`](../gitops/README.md) for how to apply and update them.
 
 ## Onboard a tenant
 

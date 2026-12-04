@@ -19,7 +19,7 @@ The service is running in the sandbox cluster. This repository describes it and 
 |---|---|
 | `environments/sandbox/` | The live service configuration: Kafka, Registry with PostgreSQL, monitoring, and tenants A and B. Argo CD syncs these by hand. |
 | `tenants/template/` | Request, topic and user templates for a new tenant |
-| `gitops/` | Source settings for the existing Argo CD Applications |
+| `gitops/` | Argo CD AppProjects and Applications that deploy `environments/sandbox/` |
 | `examples/orders-warehouse/` | A working example: Orders publishes `OrderCreated` and Warehouse processes it. Includes source, schema, Job manifest and the latest passing run. |
 
 ## Proof that it works

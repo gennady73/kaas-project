@@ -1,0 +1,136 @@
+# Argo CD AppProjects for the KaaS sandbox. Apply with: oc apply -f gitops/bootstrap/appprojects.yaml
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: kaas-c5-registry
+  namespace: openshift-gitops
+spec:
+  description: Schema registry and its PostgreSQL; manual sync, no automatic pruning
+  sourceRepos:
+    - https://github.com/gennady73/kaas-demo.git
+    - https://github.com/gennady73/kaas-project.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: kaas-c5-registry
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - group: "operators.coreos.com"
+      kind: OperatorGroup
+    - group: "operators.coreos.com"
+      kind: Subscription
+    - group: ""
+      kind: ConfigMap
+    - group: ""
+      kind: PersistentVolumeClaim
+    - group: ""
+      kind: ServiceAccount
+    - group: ""
+      kind: Service
+    - group: "apps"
+      kind: Deployment
+    - group: "networking.k8s.io"
+      kind: NetworkPolicy
+    - group: "registry.apicur.io"
+      kind: ApicurioRegistry3
+    - group: "route.openshift.io"
+      kind: Route
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: kaas-demo-kafka
+  namespace: openshift-gitops
+spec:
+  description: Sandbox Kafka cluster, node pool, users and topics; manual sync
+  sourceRepos:
+    - https://github.com/gennady73/kaas-project.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: kaas-kafka
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - group: "kafka.strimzi.io"
+      kind: Kafka
+    - group: "kafka.strimzi.io"
+      kind: KafkaNodePool
+    - group: "kafka.strimzi.io"
+      kind: KafkaUser
+    - group: "kafka.strimzi.io"
+      kind: KafkaTopic
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: kaas-demo-observability
+  namespace: openshift-gitops
+spec:
+  description: Broker metrics ConfigMap and PodMonitors only; manual sync
+  sourceRepos:
+    - https://github.com/gennady73/kaas-project.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: kaas-kafka
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - group: ""
+      kind: ConfigMap
+    - group: "monitoring.coreos.com"
+      kind: PodMonitor
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: kaas-dashboard-recordings
+  namespace: openshift-gitops
+spec:
+  description: Recording and alert rules only; no routes or workloads; manual sync
+  sourceRepos:
+    - https://github.com/gennady73/kaas-project.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: kaas-kafka
+    - server: https://kubernetes.default.svc
+      namespace: kaas-demo
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - group: "monitoring.coreos.com"
+      kind: PrometheusRule
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: kaas-sbx-tenants-a
+  namespace: openshift-gitops
+spec:
+  description: Tenant A topics and users
+  sourceRepos:
+    - https://github.com/gennady73/kaas-project.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: kaas-kafka
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - group: "kafka.strimzi.io"
+      kind: KafkaTopic
+    - group: "kafka.strimzi.io"
+      kind: KafkaUser
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: kaas-sbx-tenants-b
+  namespace: openshift-gitops
+spec:
+  description: Tenant B topics and users
+  sourceRepos:
+    - https://github.com/gennady73/kaas-project.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: kaas-kafka
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - group: "kafka.strimzi.io"
+      kind: KafkaTopic
+    - group: "kafka.strimzi.io"
+      kind: KafkaUser
