@@ -1,0 +1,10 @@
+{
+  "spec": {
+    "source": {
+      "repoURL": "https://github.com/gennady73/kaas-project.git",
+      "targetRevision": "3bfa1a1dba58a732b5a3e2de6bd03080c410b924",
+      "path": "environments/sandbox/monitoring/collection",
+      "kustomize": null
+    }
+  }
+}

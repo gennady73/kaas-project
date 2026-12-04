@@ -11,7 +11,7 @@ You configure the service and give teams access. You don't decide what events me
 | `kaas-demo-observability` / `kaas-dashboard-recordings` | `environments/sandbox/monitoring/{collection,recording-rules}` |
 | `kaas-sbx-tenants-a` / `kaas-sbx-tenants-b` | `environments/sandbox/tenants/{a,b}` |
 
-All of them sync manually: no auto-sync, no prune. Today they still point to `gennady73/kaas` at commit `328468f`. To move them to this repo, change `repoURL` and `targetRevision` as shown in [`gitops/`](../gitops/).
+All of them sync manually: no auto-sync, no prune. Their sources are pinned to commits of this repo; see [`gitops/`](../gitops/) for how to apply and update them.
 
 ## Onboard a tenant
 
