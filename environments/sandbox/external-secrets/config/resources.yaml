@@ -1,0 +1,10 @@
+# Makes the operator deploy External Secrets into the external-secrets namespace.
+# Apply only after the operator from ../operator is ready, because the kind does not exist before that.
+# The default network policies already allow the controller to reach the cluster API, which is all the
+# kubernetes provider needs, so no extra egress rule is set.
+---
+apiVersion: operator.openshift.io/v1alpha1
+kind: ExternalSecretsConfig
+metadata:
+  name: cluster
+spec: {}
