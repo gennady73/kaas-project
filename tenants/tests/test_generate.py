@@ -90,6 +90,15 @@ class Generator(unittest.TestCase):
         self.assertEqual(list(yaml.safe_load_all('---\n'.join(parts))),
                          [x for x in yaml.safe_load_all(pilot.read_text()) if x])
 
+    def test_tenant_file_takes_the_default_mode_and_keeps_a_chosen_one(self):
+        path = self.root / 'environments/sandbox/tenants/c/tenant.json'
+        default = generate.read_json(ROOT / 'tenants' / 'defaults.json')['sync']
+        self.assertEqual(yaml.safe_load(self.plan()[path]), {'tenant': 'c', 'sync': default})
+        other = 'auto' if default == 'manual' else 'manual'
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text('{"tenant": "c", "sync": "%s"}' % other)
+        self.assertEqual(yaml.safe_load(self.plan()[path]), {'tenant': 'c', 'sync': other})
+
     def test_topic_follows_the_request_and_platform_settings(self):
         topic = self.docs()[0]
         self.assertEqual(topic['kind'], 'KafkaTopic')

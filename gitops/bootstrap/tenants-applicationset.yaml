@@ -1,0 +1,53 @@
+# One Argo CD Application per tenant folder, created from environments/sandbox/tenants/<x>/tenant.json.
+# Not applied to the sandbox yet: see gitops/README.md, "Tenant applications".
+#
+# tenant.json decides the mode of each tenant:
+#   "sync": "auto"    a change merged to main is applied by Argo CD within a few minutes
+#   "sync": "manual"  the change shows as OutOfSync and waits for a manual Sync
+# Neither mode prunes: removing a file from Git never deletes a topic or a user by itself.
+# To stop all automatic syncs at once, use the deny sync window described in gitops/README.md.
+---
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: kaas-sbx-tenants
+  namespace: openshift-gitops
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - git:
+        repoURL: https://github.com/gennady73/kaas-project.git
+        revision: main
+        files:
+          - path: environments/sandbox/tenants/*/tenant.json
+  template:
+    metadata:
+      name: 'kaas-sbx-tenants-{{ .tenant }}'
+      namespace: openshift-gitops
+    spec:
+      project: kaas-sbx-tenants
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: kaas-kafka
+      source:
+        repoURL: https://github.com/gennady73/kaas-project.git
+        targetRevision: main
+        path: '{{ .path.path }}'
+      syncPolicy:
+        syncOptions:
+          - FailOnSharedResource=true
+  templatePatch: |
+    {{- if eq .sync "auto" }}
+    spec:
+      syncPolicy:
+        automated:
+          prune: false
+          selfHeal: false
+        syncOptions:
+          - FailOnSharedResource=true
+    {{- end }}
+  syncPolicy:
+    # Deleting this ApplicationSet or a tenant.json removes the Argo CD Application only.
+    # The tenant's topics, users and Secrets stay on the cluster.
+    preserveResourcesOnDeletion: true
