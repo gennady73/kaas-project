@@ -11,6 +11,7 @@ A request the platform cannot meet (the same limits the request check applies) i
 Needs Python 3 with PyYAML.
 """
 import argparse
+import json
 import re
 import sys
 from pathlib import Path
@@ -260,6 +261,16 @@ def tenant_list(text, tenant):
     return KUSTOMIZATION + ''.join(f'- {n}\n' for n in sorted(names))
 
 
+def tenant_file(path, tenant, default_sync):
+    """tenant.json for the Argo CD ApplicationSet. A sync mode already chosen for the tenant is kept."""
+    sync = default_sync
+    if path.exists():
+        current = read_json(path).get('sync')
+        if current in ('auto', 'manual'):
+            sync = current
+    return json.dumps({'tenant': tenant, 'sync': sync}, indent=2) + '\n'
+
+
 def plan(request_path, root=ROOT):
     """Return {path: text} for every file the request produces, or raise Refused."""
     defaults = read_json(root / 'tenants' / 'defaults.json')
@@ -278,6 +289,7 @@ def plan(request_path, root=ROOT):
     return {
         base / tenant / 'resources.yaml': resources,
         base / tenant / 'kustomization.yaml': KUSTOMIZATION + '- resources.yaml\n',
+        base / tenant / 'tenant.json': tenant_file(base / tenant / 'tenant.json', tenant, defaults['sync']),
         base / tenant / 'delivery' / 'resources.yaml': delivery,
         base / tenant / 'delivery' / 'kustomization.yaml': KUSTOMIZATION + '- resources.yaml\n',
         listing: tenant_list(current, tenant),

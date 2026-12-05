@@ -1,5 +1,6 @@
 # Argo CD Applications for the KaaS sandbox. Manual sync only: no automated policy, no prune.
 # To roll out a change, set targetRevision to the reviewed commit, oc apply this file, then sync by hand.
+# Tenant Applications are not here: the ApplicationSet in tenants-applicationset.yaml creates them.
 ---
 apiVersion: argoproj.io/v1alpha1
 kind: Application
@@ -95,42 +96,6 @@ spec:
     repoURL: https://github.com/gennady73/kaas-project.git
     targetRevision: f3b6c8257f8e4ffbfa0befbbd2e0aeaab7b7a8c9
     path: environments/sandbox/monitoring/recording-rules
-  syncPolicy:
-    syncOptions:
-      - FailOnSharedResource=true
----
-apiVersion: argoproj.io/v1alpha1
-kind: Application
-metadata:
-  name: kaas-sbx-tenants-a
-  namespace: openshift-gitops
-spec:
-  project: kaas-sbx-tenants-a
-  destination:
-    server: https://kubernetes.default.svc
-    namespace: kaas-kafka
-  source:
-    repoURL: https://github.com/gennady73/kaas-project.git
-    targetRevision: 4d392eda773795d350bf14c1982ed0bd2eb0e519
-    path: environments/sandbox/tenants/a
-  syncPolicy:
-    syncOptions:
-      - FailOnSharedResource=true
----
-apiVersion: argoproj.io/v1alpha1
-kind: Application
-metadata:
-  name: kaas-sbx-tenants-b
-  namespace: openshift-gitops
-spec:
-  project: kaas-sbx-tenants-b
-  destination:
-    server: https://kubernetes.default.svc
-    namespace: kaas-kafka
-  source:
-    repoURL: https://github.com/gennady73/kaas-project.git
-    targetRevision: 4d392eda773795d350bf14c1982ed0bd2eb0e519
-    path: environments/sandbox/tenants/b
   syncPolicy:
     syncOptions:
       - FailOnSharedResource=true

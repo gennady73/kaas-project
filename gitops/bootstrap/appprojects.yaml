@@ -134,3 +134,24 @@ spec:
       kind: KafkaTopic
     - group: "kafka.strimzi.io"
       kind: KafkaUser
+---
+# Shared by every Application that the kaas-sbx-tenants ApplicationSet creates.
+# For an emergency stop of automatic syncs, add a deny sync window: see gitops/README.md.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: kaas-sbx-tenants
+  namespace: openshift-gitops
+spec:
+  description: Tenant topics and users, one Application per tenant folder
+  sourceRepos:
+    - https://github.com/gennady73/kaas-project.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: kaas-kafka
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - group: "kafka.strimzi.io"
+      kind: KafkaTopic
+    - group: "kafka.strimzi.io"
+      kind: KafkaUser

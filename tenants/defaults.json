@@ -12,5 +12,6 @@
     "bootstrap": "kaas-dev-kafka-bootstrap.kaas-kafka.svc:9093",
     "ca_secret": "kaas-dev-cluster-ca-cert",
     "refresh_interval": "1h"
-  }
+  },
+  "sync": "manual"
 }
