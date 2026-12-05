@@ -30,7 +30,7 @@ oc get applications.argoproj.io -n openshift-gitops \
   -o custom-columns=NAME:.metadata.name,REPO:.spec.source.repoURL,REV:.status.sync.revision,SYNC:.status.sync.status,HEALTH:.status.health.status
 ```
 
-On the current sandbox the applications already match this file. The projects change in two ways: their descriptions are updated, and they stop allowing the old `gennady73/kaas.git`, which no app uses any more. The four tenant, Kafka and monitoring projects also stop allowing `kaas-demo.git`, which none of their apps use.
+On the current sandbox the applications already match this file. The projects change in two ways: their descriptions are updated, and they stop allowing an older repository that no app uses any more. The four tenant, Kafka and monitoring projects also stop allowing `kaas-demo.git`, which none of their apps use.
 
 The first `oc apply` on an object created some other way prints a warning about a missing `last-applied-configuration` annotation. That warning is expected.
 
