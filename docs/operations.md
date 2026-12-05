@@ -30,7 +30,7 @@ Highlighted: the part this guide covers. Grey: the rest of the service, shown fo
 
 Be careful with changes to retention, partitions and credentials: they can't simply be reverted with Git.
 
-A change to a topic's `replicas` is carried out by Cruise Control, which moves data between brokers. The `KafkaTopic` shows the change in its status until it is done. Kafka's own topics (`__consumer_offsets`, `__transaction_state`) are not `KafkaTopic` resources: the broker setting applies only when they are first created, so on a cluster that already has them, raise their replication with `kafka-reassign-partitions.sh`.
+A change to a topic's `replicas` is carried out by Cruise Control, which moves data between brokers. The `KafkaTopic` shows the change in its status until it is done. Kafka's own topics (`__consumer_offsets`, `__transaction_state`) are not `KafkaTopic` resources: the broker setting applies only when they are first created, so on a cluster that already has them, raise their replication with `kafka-reassign-partitions.sh`. On the sandbox `__consumer_offsets` was raised to 3 replicas this way. The three `strimzi.cruisecontrol.*` topics still have 2; they hold only Cruise Control's metric samples.
 
 ## Capacity checks
 

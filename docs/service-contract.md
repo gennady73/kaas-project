@@ -45,4 +45,4 @@ Contacts, support hours and a backup responder are not assigned yet. Fill them i
   - per-tenant namespaces
   - production sizing
   - backup and restore for Registry and PostgreSQL
-- **Tested:** the four-event [reference run](../examples/orders-warehouse/README.md#the-reference-run), one controlled follower restart, and one request check from GitHub (tenant c sample, APPROVE). Nothing broader is qualified.
+- **Tested:** the four-event [reference run](../examples/orders-warehouse/README.md#the-reference-run), one controlled follower restart, and one request check from GitHub (tenant c sample, APPROVE). After the move to RF 3 on 5 December 2026: one request check from the command line (tenant c sample, APPROVE), and one broker restart during a 3-minute run on a smoke topic (1800 records at 10 per second, `acks=all`: all acknowledged, all received once, no failed offset commit). Nothing broader is qualified.

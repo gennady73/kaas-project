@@ -46,4 +46,4 @@ Order matters when a change spans apps. Sync Kafka first, then monitoring collec
 
 ## Test objects outside Argo
 
-Six older test objects are live in the sandbox: four `kaas-dev-smoke-*` topics, the `kaas-smoke-client` account and the `kaas-dashboard-evidence-platform` rule. Argo lists them under `kaas-demo-kafka` and `kaas-dashboard-recordings`, but their `IgnoreExtraneous` and `Prune=false,Delete=false` annotations keep Argo from reporting or removing them. They are preserved, with when and why to use them, in [`validation/`](../validation/README.md).
+Six older test objects are live in the sandbox: four `kaas-dev-smoke-*` topics, the `kaas-smoke-client` account and the `kaas-dashboard-evidence-platform` rule. Argo lists them under `kaas-demo-kafka` and `kaas-dashboard-recordings`, but their `IgnoreExtraneous` and `Prune=false,Delete=false` annotations keep Argo from removing them. Argo still lists them as OutOfSync with `requiresPruning`, and a sync without prune leaves them alone. They are preserved, with when and why to use them, in [`validation/`](../validation/README.md).
