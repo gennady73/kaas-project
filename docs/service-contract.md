@@ -37,7 +37,7 @@ Contacts, support hours and a backup responder are not assigned yet. Fill them i
 
 ## Limits and gaps
 
-- **Manual:** starting the request check, Argo sync, credential delivery, Registry tokens (5 minutes, no refresh).
+- **Manual:** starting the request check for a request from a fork, Argo sync, credential delivery, Registry tokens (5 minutes, no refresh).
 - **Missing:**
   - alert delivery (alert rules exist, including consumer lag; no notification route sends them anywhere)
   - outside-cluster access

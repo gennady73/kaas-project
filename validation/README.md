@@ -20,7 +20,7 @@ Tests that check a request, or the platform itself, before a decision. Nothing h
 
 **When.** Every new topic request, and every request that changes a topic's settings or a tenant's quotas.
 
-**How.** The platform owner runs **Actions > Request check > Run workflow** with the request PR number. An in-cluster runner runs [`run_check.py`](request-check/README.md#run-a-check-on-the-cluster) against the four `kaas-dev-smoke-*` topics with the `kaas-smoke-client` account, builds the evidence record, and posts the verdict on the PR as `kaas/request-check`. The setup and the security guards are in [`request-check/runner/`](request-check/runner/README.md). If the runner is down, the owner runs `run_check.py` from an `oc` session instead.
+**How.** The check starts when a request PR is opened or updated from a branch of this repository. For a PR from a fork, the platform owner starts it with **Actions > Request check > Run workflow** and the PR number. An in-cluster runner runs [`run_check.py`](request-check/README.md#run-a-check-on-the-cluster) against the four `kaas-dev-smoke-*` topics with the `kaas-smoke-client` account, builds the evidence record, and posts the verdict on the PR as `kaas/request-check`. The setup and the security guards are in [`request-check/runner/`](request-check/runner/README.md). If the runner is down, the owner runs `run_check.py` from an `oc` session instead.
 
 `request-smoke/` holds the smoke topics and account the check uses. They are live already (see [Current state](#current-state-in-the-sandbox)); apply them only if they were removed.
 

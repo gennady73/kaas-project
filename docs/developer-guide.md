@@ -12,7 +12,7 @@ Highlighted: the part this guide covers. Grey: the rest of the service, shown fo
 
 Open a pull request that adds one file, `tenants/<your-team>/request.yaml`, a filled-in copy of [`tenants/template/request.yaml.template`](../tenants/template/request.yaml.template). It records owners, the topic, the expected size and volume, and the schema. The team name uses lowercase letters, digits and hyphens. Keep the pull request to that one file, or the check refuses it.
 
-The pull request shows the status `kaas/request-check: pending`. Platform reviews the request and runs the [request check](../validation/request-check/README.md), which tests the cluster with your requested settings and posts the verdict on your pull request:
+The pull request shows the status `kaas/request-check: pending`. The [request check](../validation/request-check/README.md) starts by itself when your branch is in this repository. From a fork, Platform starts it after reading the request. It tests the cluster with your requested settings and posts the verdict on your pull request:
 
 - **success (APPROVE):** Platform merges it and creates your topic and users.
 - **failure (REJECT or INCONCLUSIVE):** the run summary names the failed or missing check. Change the request and push. A new commit sets the status back to pending.
