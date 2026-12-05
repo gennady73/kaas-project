@@ -1,7 +1,7 @@
 # Credential delivery with External Secrets
 
-Status: **prepared, not installed.** Nothing in this folder is applied to the sandbox yet, and no Argo CD
-Application reads it. Tenant credentials are still copied by hand until this is rolled out and verified.
+Status: **installed on the sandbox and verified for tenant A on 5 December 2026**, applied by hand with
+`oc apply -k`. No Argo CD Application reads these folders yet. Tenant B still uses hand-copied Secrets.
 
 ## What it does
 
@@ -31,12 +31,28 @@ the cloud and Vault providers as tested. The `kubernetes` provider used here, wh
 namespace of the same cluster, is part of the product but is not on that tested list. Confirm with Red Hat before
 promising a customer full support for this use.
 
-## To verify on the sandbox before relying on it
+## Verification on the sandbox (5 December 2026)
 
-1. The `SecretStore` reports `Valid` with a Role that is limited by `resourceNames`.
-2. `property: ca.crt` is read as a plain key (the key name contains a dot).
-3. The delivered Secret works with a real client from `kaas-demo`.
-4. Deleting the source user Secret makes Strimzi issue a new password, and it arrives within the refresh interval.
+Operator 1.3.0 from `redhat-operators`, channel `stable-v1`.
+
+| Check | Result |
+| --- | --- |
+| `SecretStore` with a Role limited by `resourceNames` | Valid |
+| Both `ExternalSecret` resources | Synced within about a minute |
+| `property: ca.crt` (key name with a dot) | Read correctly |
+| Delivered password and CA against the source | Match, compared by hash |
+| Reader account on tenant B's Secrets, the smoke client's Secret, and listing Secrets | Refused |
+| Client in `kaas-demo` using only the delivered Secrets | 20 records produced with `acks=all`, 20 of 20 consumed |
+| Tenant A producer on tenant B's topic | Refused with `TopicAuthorizationException` |
+
+Not verified yet: password rotation (delete the source user Secret and confirm the new password arrives within
+the refresh interval), and the consumer group permission, because the test read the partition without a group.
+
+## New tenants
+
+`tenants/generate.py` writes the same files for a new tenant into `environments/sandbox/tenants/<x>/delivery/`.
+The delivery namespace, bootstrap address and CA Secret name come from `tenants/defaults.json`. Apply the folder
+with `oc apply -k` after the tenant's users are Ready.
 
 The delivered Secrets use new names (`<user>-kafka`). The hand-copied Secrets that the example applications mount
 today are left untouched.

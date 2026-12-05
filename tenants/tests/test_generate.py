@@ -47,6 +47,49 @@ class Generator(unittest.TestCase):
         text = files[self.root / 'environments/sandbox/tenants/c/resources.yaml']
         return list(yaml.safe_load_all(text))
 
+    def delivery(self):
+        files = self.plan()
+        text = files[self.root / 'environments/sandbox/tenants/c/delivery/resources.yaml']
+        return [d for d in yaml.safe_load_all(text) if d]
+
+    def test_delivery_reads_only_this_tenants_secrets(self):
+        docs = self.delivery()
+        self.assertEqual([d['kind'] for d in docs],
+                         ['ServiceAccount', 'Role', 'RoleBinding', 'SecretStore', 'ExternalSecret', 'ExternalSecret'])
+        role = docs[1]
+        self.assertEqual(role['metadata']['namespace'], 'kaas-kafka')
+        self.assertEqual(role['rules'], [{
+            'apiGroups': [''], 'resources': ['secrets'], 'verbs': ['get'],
+            'resourceNames': ['kaas-sbx-c-producer', 'kaas-sbx-c-consumer', 'kaas-dev-cluster-ca-cert']}])
+        self.assertEqual(docs[2]['subjects'], [{
+            'kind': 'ServiceAccount', 'name': 'kaas-sbx-c-secret-reader', 'namespace': 'kaas-demo'}])
+        store = docs[3]
+        self.assertEqual(store['kind'], 'SecretStore')
+        self.assertEqual(store['spec']['provider']['kubernetes']['remoteNamespace'], 'kaas-kafka')
+
+    def test_delivered_secret_holds_connection_settings_and_no_password(self):
+        producer, consumer = self.delivery()[4:]
+        for doc, user in ((producer, 'kaas-sbx-c-producer'), (consumer, 'kaas-sbx-c-consumer')):
+            self.assertEqual(doc['metadata']['namespace'], 'kaas-demo')
+            self.assertEqual(doc['spec']['target']['name'], user + '-kafka')
+            data = doc['spec']['target']['template']['data']
+            self.assertEqual(data['username'], user)
+            self.assertEqual(data['bootstrap.servers'], 'kaas-dev-kafka-bootstrap.kaas-kafka.svc:9093')
+            self.assertEqual(data['password'], '{{ .password }}')
+            self.assertIn(f'username="{user}"', data['sasl.jaas.config'])
+            self.assertEqual([r['remoteRef']['key'] for r in doc['spec']['data']], [user, 'kaas-dev-cluster-ca-cert'])
+
+    def test_delivery_matches_the_verified_tenant_a_pilot(self):
+        d = generate.read_json(ROOT / 'tenants' / 'defaults.json')
+        values = dict(d['delivery'], tenant_id='kaas-sbx-a', namespace=d['namespace'],
+                      delivery_namespace=d['delivery']['namespace'])
+        parts = [generate.DELIVERY_YAML.format(**values)]
+        parts += [generate.DELIVERY_SECRET_YAML.format(user=f'kaas-sbx-a-{r}', **values)
+                  for r in ('producer', 'consumer')]
+        pilot = ROOT / 'environments/sandbox/tenants/a/delivery/resources.yaml'
+        self.assertEqual(list(yaml.safe_load_all('---\n'.join(parts))),
+                         [x for x in yaml.safe_load_all(pilot.read_text()) if x])
+
     def test_topic_follows_the_request_and_platform_settings(self):
         topic = self.docs()[0]
         self.assertEqual(topic['kind'], 'KafkaTopic')

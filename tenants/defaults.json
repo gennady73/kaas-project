@@ -6,5 +6,11 @@
   "name_prefix": "kaas-sbx",
   "replicas": 3,
   "min_insync_replicas": 2,
-  "request_percentage": 5
+  "request_percentage": 5,
+  "delivery": {
+    "namespace": "kaas-demo",
+    "bootstrap": "kaas-dev-kafka-bootstrap.kaas-kafka.svc:9093",
+    "ca_secret": "kaas-dev-cluster-ca-cert",
+    "refresh_interval": "1h"
+  }
 }
