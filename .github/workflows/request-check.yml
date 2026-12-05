@@ -1,11 +1,18 @@
 # Runs the request check for one tenant request PR on the in-cluster runner and posts the verdict on the PR.
 #
-# Started by the repository owner only (Actions > Request check > Run workflow, with the PR number).
-# It never runs code from the PR: it checks out main and reads only the PR's request file through the API.
+# Starts by itself when a pull request from a branch of this repository adds or changes tenants/<name>/request.yaml.
+# Only users with write access can push such a branch. A pull request from a fork never starts it: the owner
+# reviews the request and starts the check by hand (Actions > Request check > Run workflow, with the PR number).
+# It never runs code from the PR: pull_request_target uses this file as it is on main, the job checks out main,
+# and it reads only the PR's request file through the API.
 # See validation/request-check/runner/README.md.
 name: Request check
 
 on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+    paths:
+      - tenants/*/request.yaml
   workflow_dispatch:
     inputs:
       pr:
@@ -19,18 +26,22 @@ permissions:
   statuses: write
 
 # One check at a time: every run shares the kaas-smoke-client test account and its quota.
+# GitHub keeps one waiting run per group. A third request arriving meanwhile cancels the waiting one, whose PR
+# then stays pending: start it again by hand.
 concurrency:
   group: request-check
   cancel-in-progress: false
 
 jobs:
   check:
+    # Never for a fork: its branch can be written by someone without write access to this repository.
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: kaas-request-check
     timeout-minutes: 30
     env:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-      PR: ${{ inputs.pr }}
+      PR: ${{ inputs.pr || github.event.pull_request.number }}
     steps:
       - name: Check out main
         uses: actions/checkout@v4
@@ -76,7 +87,7 @@ jobs:
         if: always() && steps.run.outputs.code != ''
         uses: actions/upload-artifact@v4
         with:
-          name: request-check-pr${{ inputs.pr }}-${{ github.run_id }}
+          name: request-check-pr${{ env.PR }}-${{ github.run_id }}
           path: ${{ runner.temp }}/evidence
           retention-days: 30
 
