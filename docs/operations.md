@@ -2,7 +2,9 @@
 
 You watch the service, coordinate changes and lead incidents. Platform fixes configuration and access. Application teams own their processing.
 
-[![System map, operations part highlighted](diagrams/map-operations.svg)](diagrams/map-operations.svg)
+[![System map, operations part highlighted](diagrams/map-operations.svg)](diagrams/map-operations.svg?raw=true)
+
+<sub>Click the image to open it full screen and zoom.</sub>
 
 Highlighted: the part this guide covers. Grey: the rest of the service, shown for context. The whole map is in [Architecture](architecture.md).
 

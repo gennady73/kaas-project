@@ -2,7 +2,9 @@
 
 You publish or consume events. You don't need cluster admin access.
 
-[![System map, developer part highlighted](diagrams/map-developer.svg)](diagrams/map-developer.svg)
+[![System map, developer part highlighted](diagrams/map-developer.svg)](diagrams/map-developer.svg?raw=true)
+
+<sub>Click the image to open it full screen and zoom.</sub>
 
 Highlighted: the part this guide covers. Grey: the rest of the service, shown for context. The whole map is in [Architecture](architecture.md).
 

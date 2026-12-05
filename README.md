@@ -25,6 +25,8 @@ The service is running in the sandbox cluster. This repository describes it and 
 
 ## How it works, end to end
 
-[![How KaaS works, end to end](docs/diagrams/flow.svg)](docs/diagrams/flow.svg)
+[![How KaaS works, end to end](docs/diagrams/flow.svg)](docs/diagrams/flow.svg?raw=true)
+
+<sub>Click the image to open it full screen and zoom.</sub>
 
 Yellow steps are done by hand today, green steps are automatic, and white steps are the application team's own work. Registry tokens last 5 minutes and don't refresh, so step 7 is repeated before each run. Not there yet: a self-service portal, a generated connection package, and alert delivery by email or chat. See [service contract](docs/service-contract.md#limits-and-gaps).
