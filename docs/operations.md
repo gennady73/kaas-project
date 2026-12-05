@@ -30,6 +30,8 @@ Highlighted: the part this guide covers. Grey: the rest of the service, shown fo
 
 Be careful with changes to retention, partitions and credentials: they can't simply be reverted with Git.
 
+A change to a topic's `replicas` is carried out by Cruise Control, which moves data between brokers. The `KafkaTopic` shows the change in its status until it is done. Kafka's own topics (`__consumer_offsets`, `__transaction_state`) are not `KafkaTopic` resources: the broker setting applies only when they are first created, so on a cluster that already has them, raise their replication with `kafka-reassign-partitions.sh`.
+
 ## Capacity checks
 
 Before raising a tenant's quotas, onboarding a much larger tenant, or after a Kafka upgrade, plan a [24-hour activity simulation](../validation/README.md#24-hour-activity-simulation-proposed) with Platform. It is proposed and not built yet.

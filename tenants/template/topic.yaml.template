@@ -9,7 +9,7 @@ metadata:
 spec:
   topicName: ${topic_name}
   partitions: ${partitions}
-  replicas: 2
+  replicas: 3
   config:
     retention.ms: 21600000
     min.insync.replicas: ${minimum_isr}

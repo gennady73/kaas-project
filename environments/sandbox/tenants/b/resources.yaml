@@ -9,7 +9,7 @@ metadata:
 spec:
   topicName: kaas-sbx-b-events
   partitions: 1
-  replicas: 2
+  replicas: 3
   config:
     retention.ms: 21600000
     min.insync.replicas: 2
@@ -27,7 +27,7 @@ metadata:
 spec:
   topicName: kaas-sbx-b-audit
   partitions: 1
-  replicas: 2
+  replicas: 3
   config:
     retention.ms: 21600000
     min.insync.replicas: 2

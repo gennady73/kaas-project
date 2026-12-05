@@ -22,5 +22,5 @@ This is the whole service. Each guide shows the same map with its own part highl
 - **Configuration goes through Git and Argo. Events go directly** from clients to Kafka.
 - **Kafka access and Registry access are separate.** A Registry role gives no Kafka permission, and Kafka ACLs give no Registry access.
 - **Isolation** comes from the listener allowing only `kaas-kafka` and `kaas-demo` as client namespaces, together with per-user ACLs. This is not full multi-tenant isolation.
-- **Durability:** RF 2, minimum in-sync replicas 2, `acks=all`. If only one replica is in sync, writes stop. Retention is 6 hours, which is a buffer, not an archive.
+- **Durability:** RF 3, minimum in-sync replicas 2, `acks=all`. Writes continue with one broker down. If only one replica is in sync, writes stop. Retention is 6 hours, which is a buffer, not an archive.
 - **These are sandbox settings**, not production sizing. PostgreSQL runs a single instance.
