@@ -21,7 +21,7 @@ Contacts, support hours and a backup responder are not assigned yet. Fill them i
 
 | Item | Value |
 |---|---|
-| Durability | RF 2, minimum in-sync replicas 2. Producers must use `acks=all`. |
+| Durability | RF 3, minimum in-sync replicas 2. Writes continue with one broker down. Producers must use `acks=all`. |
 | Retention | 6 hours, delete policy. Not an archive. |
 | Size limits | 3 MiB per record on the broker. The client's own limits also apply. |
 | Rate limits | Quotas per user, e.g. producer 64 KiB/s and consumer 256 KiB/s for tenant A |

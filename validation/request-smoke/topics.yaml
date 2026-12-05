@@ -1,6 +1,6 @@
 # Smoke-test topics for checking a topic request before approval. Spec copied as is; the purpose label is added.
 # Copied from the live sandbox objects kaas-kafka/kaas-dev-smoke-01..04 (created 2026-11-23).
-# Settings match the default tenant topic: RF 2, min ISR 2, 6 h retention, 3 MiB messages.
+# Settings match the default tenant topic: RF 3, min ISR 2, 6 h retention, 3 MiB messages.
 # Not managed by any Argo Application. Apply by hand for a test run, delete afterwards.
 # For a request with different settings, edit config here to match the request before applying.
 ---
@@ -14,7 +14,7 @@ metadata:
     kaas.example.com/purpose: request-smoke
 spec:
   partitions: 1
-  replicas: 2
+  replicas: 3
   config:
     cleanup.policy: delete
     max.message.bytes: 3145728
@@ -31,7 +31,7 @@ metadata:
     kaas.example.com/purpose: request-smoke
 spec:
   partitions: 1
-  replicas: 2
+  replicas: 3
   config:
     cleanup.policy: delete
     max.message.bytes: 3145728
@@ -48,7 +48,7 @@ metadata:
     kaas.example.com/purpose: request-smoke
 spec:
   partitions: 1
-  replicas: 2
+  replicas: 3
   config:
     cleanup.policy: delete
     max.message.bytes: 3145728
@@ -65,7 +65,7 @@ metadata:
     kaas.example.com/purpose: request-smoke
 spec:
   partitions: 1
-  replicas: 2
+  replicas: 3
   config:
     cleanup.policy: delete
     max.message.bytes: 3145728

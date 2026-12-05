@@ -39,7 +39,7 @@ Evidence record, one per run, kept as a workflow artifact for 30 days (the exact
 | Largest message sent | 2.9 MiB |
 | Producer and consumer throttle time | 0 ms |
 | Consumer lag at end | 0 |
-| Topic `Ready` and in-sync replicas at end | True, 2 of 2 |
+| Topic `Ready` and in-sync replicas at end | True, 3 of 3 |
 | Result | PASS or FAIL, with the failed check named |
 
 Checks, in short (the exact rules and thresholds are in [`request-check/`](request-check/README.md#the-checks) and `checks.json`):

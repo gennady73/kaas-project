@@ -4,7 +4,7 @@
   "cluster": "kaas-dev",
   "namespace": "kaas-kafka",
   "name_prefix": "kaas-sbx",
-  "replicas": 2,
+  "replicas": 3,
   "min_insync_replicas": 2,
   "request_percentage": 5
 }
