@@ -87,6 +87,24 @@ While frozen, Argo CD shows the window on each tenant Application. `oc apply -f 
 also removes the window, because the file has none, so do not run it during a freeze. Record when and why a
 freeze was set.
 
+### Verification on the sandbox (5 December 2026)
+
+Argo CD 3.5.6 (OpenShift GitOps 1.22.3).
+
+| Check | Result |
+|---|---|
+| Takeover of the two existing Applications | Adopted by name, no sync started, no topic or user modified |
+| Tenant A switched to `auto` (PR 29, with a label change on one topic) | Automated policy added and the change synced by Argo CD about 4 minutes after the merge; only that topic changed |
+| Tenant B in `manual` | No automated policy, no sync |
+| Freeze set, then a change merged for tenant A (PR 30) | "Sync prevented by sync window" logged; OutOfSync and not applied for 9 minutes |
+| Freeze removed | Argo CD applied the pending change by itself about 2 minutes later |
+
+A merged tenant change in `auto` mode lands in roughly two to six minutes: the ApplicationSet reads Git every
+three minutes and Argo CD refreshes on a similar cycle.
+
+The block is shown in the Argo CD console (a "Sync Window: Deny" badge) and in the application-controller log,
+not as a condition on the Application. A manual Sync during a freeze was not exercised in this test.
+
 ### Migration of tenants A and B (done)
 
 `oc apply -f gitops/bootstrap/appprojects.yaml`, then `oc apply -f gitops/bootstrap/tenants-applicationset.yaml`.

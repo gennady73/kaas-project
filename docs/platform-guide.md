@@ -17,7 +17,7 @@ Highlighted: the part this guide covers. Grey: the rest of the service, shown fo
 | `kaas-demo-observability` / `kaas-dashboard-recordings` | `environments/sandbox/monitoring/{collection,recording-rules}` |
 | `kaas-sbx-tenants-a` / `kaas-sbx-tenants-b` | `environments/sandbox/tenants/{a,b}` |
 
-All of them sync manually: no auto-sync, no prune. They are defined in [`gitops/bootstrap/`](../gitops/bootstrap/) and pinned to commits of this repo; see [`gitops/README.md`](../gitops/README.md) for how to apply and update them.
+The platform applications sync manually and are pinned to commits of this repo. The tenant applications come from one ApplicationSet, follow `main`, and sync automatically or manually according to each tenant's `tenant.json` (tenant A is `auto`, tenant B is `manual`). Nothing prunes. They are defined in [`gitops/bootstrap/`](../gitops/bootstrap/); see [`gitops/README.md`](../gitops/README.md) for how to apply and update them.
 
 ## Onboard a tenant
 
@@ -32,8 +32,8 @@ All of them sync manually: no auto-sync, no prune. They are defined in [`gitops/
    - Replication, minimum in-sync replicas and the namespace come from [`tenants/defaults.json`](../tenants/defaults.json), not from the request.
    - A request outside the platform limits in `checks.json` is refused. `--check` reports whether the committed files still match the request.
    - It covers one topic per request. Write a second topic by hand, as tenants A and B have, using [`topic.yaml.template`](../tenants/template/topic.yaml.template) and [`user.yaml.template`](../tenants/template/user.yaml.template).
-   - It also writes `tenant.json`, which holds the tenant's sync mode (`auto` or `manual`). Once the tenant ApplicationSet is applied to the cluster, a new tenant gets its Argo Application from that file and needs nothing in `gitops/bootstrap/`; until then, copy tenant A's Application and AppProject. See the [Argo CD README](../gitops/README.md#tenant-applications).
-3. **Merge, pin the commit, then sync** the tenant's Argo Application by hand. Check that the `KafkaTopic` and `KafkaUser` resources show `Ready=True`.
+   - It also writes `tenant.json`, which holds the tenant's sync mode (`auto` or `manual`). A new tenant gets its Argo Application from that file and needs nothing in `gitops/bootstrap/`. See the [Argo CD README](../gitops/README.md#tenant-applications).
+3. **Merge.** Within a few minutes the ApplicationSet creates or updates the tenant's Argo Application. In `auto` mode Argo applies the change by itself; in `manual` mode, sync the Application by hand. Check that the `KafkaTopic` and `KafkaUser` resources show `Ready=True`.
 4. **Deliver access** to the team's namespace. The operator creates each user's password Secret in `kaas-kafka`; copy it to the team's namespace. Also supply the Kafka CA (`kaas-r2-cluster-ca`). Client namespaces must be listed as listener peers in `environments/sandbox/kafka/resources.yaml`; today only `kaas-demo` is. For tenant A this copy is automatic: the External Secrets Operator delivers `<user>-kafka` Secrets into `kaas-demo`. The generator writes the same delivery files for a new tenant; apply its `delivery/` folder. See `environments/sandbox/external-secrets/README.md`.
 5. **Send the team the connection table** from the [developer guide](developer-guide.md#3-receive-your-connection-settings-from-platform), filled in for them.
 
