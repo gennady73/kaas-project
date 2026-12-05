@@ -1,0 +1,121 @@
+# Credential delivery for tenant A into kaas-demo. Pilot, not applied yet: see ../../../external-secrets/README.md.
+# No password is stored here. External Secrets copies it on the cluster.
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: kaas-sbx-a-secret-reader
+  namespace: kaas-demo
+---
+# Only tenant A's own user Secrets and the cluster CA certificate, by name.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: kaas-sbx-a-secret-reader
+  namespace: kaas-kafka
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    resourceNames:
+      - kaas-sbx-a-producer
+      - kaas-sbx-a-consumer
+      - kaas-dev-cluster-ca-cert
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: kaas-sbx-a-secret-reader
+  namespace: kaas-kafka
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: kaas-sbx-a-secret-reader
+subjects:
+  - kind: ServiceAccount
+    name: kaas-sbx-a-secret-reader
+    namespace: kaas-demo
+---
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: kaas-sbx-a-kafka
+  namespace: kaas-demo
+spec:
+  provider:
+    kubernetes:
+      remoteNamespace: kaas-kafka
+      server:
+        caProvider:
+          type: ConfigMap
+          name: kube-root-ca.crt
+          key: ca.crt
+      auth:
+        serviceAccount:
+          name: kaas-sbx-a-secret-reader
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: kaas-sbx-a-producer-kafka
+  namespace: kaas-demo
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: kaas-sbx-a-kafka
+  target:
+    name: kaas-sbx-a-producer-kafka
+    creationPolicy: Owner
+    template:
+      engineVersion: v2
+      data:
+        bootstrap.servers: kaas-dev-kafka-bootstrap.kaas-kafka.svc:9093
+        security.protocol: SASL_SSL
+        sasl.mechanism: SCRAM-SHA-512
+        username: kaas-sbx-a-producer
+        password: "{{ .password }}"
+        sasl.jaas.config: 'org.apache.kafka.common.security.scram.ScramLoginModule required username="kaas-sbx-a-producer" password="{{ .password }}";'
+        ca.crt: "{{ .ca }}"
+  data:
+    - secretKey: password
+      remoteRef:
+        key: kaas-sbx-a-producer
+        property: password
+    - secretKey: ca
+      remoteRef:
+        key: kaas-dev-cluster-ca-cert
+        property: ca.crt
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: kaas-sbx-a-consumer-kafka
+  namespace: kaas-demo
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: kaas-sbx-a-kafka
+  target:
+    name: kaas-sbx-a-consumer-kafka
+    creationPolicy: Owner
+    template:
+      engineVersion: v2
+      data:
+        bootstrap.servers: kaas-dev-kafka-bootstrap.kaas-kafka.svc:9093
+        security.protocol: SASL_SSL
+        sasl.mechanism: SCRAM-SHA-512
+        username: kaas-sbx-a-consumer
+        password: "{{ .password }}"
+        sasl.jaas.config: 'org.apache.kafka.common.security.scram.ScramLoginModule required username="kaas-sbx-a-consumer" password="{{ .password }}";'
+        ca.crt: "{{ .ca }}"
+  data:
+    - secretKey: password
+      remoteRef:
+        key: kaas-sbx-a-consumer
+        property: password
+    - secretKey: ca
+      remoteRef:
+        key: kaas-dev-cluster-ca-cert
+        property: ca.crt
