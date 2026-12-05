@@ -2,7 +2,9 @@
 
 The contract is what crosses the line between the application teams and the service: events, schemas and change requests.
 
-[![The service contract interface](diagrams/contract.svg)](diagrams/contract.svg)
+[![The service contract interface](diagrams/contract.svg)](diagrams/contract.svg?raw=true)
+
+<sub>Click the image to open it full screen and zoom.</sub>
 
 ## Roles
 

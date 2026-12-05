@@ -2,7 +2,9 @@
 
 You configure the service and give teams access. You don't decide what events mean.
 
-[![System map, platform part highlighted](diagrams/map-platform.svg)](diagrams/map-platform.svg)
+[![System map, platform part highlighted](diagrams/map-platform.svg)](diagrams/map-platform.svg?raw=true)
+
+<sub>Click the image to open it full screen and zoom.</sub>
 
 Highlighted: the part this guide covers. Grey: the rest of the service, shown for context. The whole map is in [Architecture](architecture.md).
 

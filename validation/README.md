@@ -1,6 +1,8 @@
 # Validation tests
 
-[![System map, request check part highlighted](../docs/diagrams/map-validation.svg)](../docs/diagrams/map-validation.svg)
+[![System map, request check part highlighted](../docs/diagrams/map-validation.svg)](../docs/diagrams/map-validation.svg?raw=true)
+
+<sub>Click the image to open it full screen and zoom.</sub>
 
 Highlighted: the part the request check uses. It tests against dedicated smoke topics in the same Kafka cluster, never a tenant's topics. The whole map is in [Architecture](../docs/architecture.md).
 

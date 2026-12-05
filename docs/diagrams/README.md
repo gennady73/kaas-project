@@ -1,6 +1,6 @@
 # Diagrams
 
-The diagrams in the docs are SVG images rendered from the Mermaid sources here. Click a diagram in any doc to open it full size.
+The diagrams in the docs are SVG images rendered from the Mermaid sources here. Click a diagram in any doc to open the raw SVG full screen, where the browser can zoom it.
 
 | Source | Used in |
 |---|---|

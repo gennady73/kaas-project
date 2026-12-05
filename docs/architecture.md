@@ -2,7 +2,9 @@
 
 This is the whole service. Each guide shows the same map with its own part highlighted.
 
-[![KaaS system map](diagrams/map-architecture.svg)](diagrams/map-architecture.svg)
+[![KaaS system map](diagrams/map-architecture.svg)](diagrams/map-architecture.svg?raw=true)
+
+<sub>Click the image to open it full screen and zoom.</sub>
 
 ## Components
 
