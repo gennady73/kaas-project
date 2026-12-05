@@ -1,0 +1,10 @@
+{
+  "comment": "Platform settings the generator applies to every tenant. A request cannot change them.",
+  "environment": "sandbox",
+  "cluster": "kaas-dev",
+  "namespace": "kaas-kafka",
+  "name_prefix": "kaas-sbx",
+  "replicas": 2,
+  "min_insync_replicas": 2,
+  "request_percentage": 5
+}
