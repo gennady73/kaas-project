@@ -15,8 +15,8 @@ All of them sync manually: no auto-sync, no prune. They are defined in [`gitops/
 
 ## Onboard a tenant
 
-1. **Review the request** (a filled-in `tenants/template/request.yaml.template`).
-   Before approving, run the [request smoke test](../validation/README.md#request-smoke-test) with the requested topic settings, and attach its evidence record to the request. The record decides: approve if every check passes, reject if any fails.
+1. **Review and check the request** (`tenants/<x>/request.yaml`, a filled-in `tenants/template/request.yaml.template`, alone in its pull request).
+   Read it, then run **Actions > Request check > Run workflow** with the PR number. It takes about 3 minutes and posts `kaas/request-check` on the PR; the evidence folder is kept as a workflow artifact for 30 days. The verdict decides: merge on APPROVE, close the PR with the verdict as the reason on REJECT, and fix the run and run again on INCONCLUSIVE. The ruleset on `main` blocks the merge until the status is `success`. If the runner is down, `run_check.py` does the same from your own `oc` session; see the [request check README](../validation/request-check/README.md#run-a-check-on-the-cluster) and the [runner README](../validation/request-check/runner/README.md).
 2. **Write the resources** in a new `environments/sandbox/tenants/<x>/` folder, using [`topic.yaml.template`](../tenants/template/topic.yaml.template) and [`user.yaml.template`](../tenants/template/user.yaml.template):
    - **Topic:** partitions, RF 2, `min.insync.replicas` 2, retention, maximum message size.
    - **Users:** a separate producer and consumer. Use literal topic and group ACLs, and quotas.
