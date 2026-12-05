@@ -1,0 +1,13 @@
+# Test request for the first request check from GitHub. Same values as validation/request-check/samples/request.example.json.
+# Close this PR after the check; it creates nothing on the cluster.
+tenant: c
+pull_request: 12
+stream:
+  topic: kaas-sbx-c-orders
+  partitions: 3
+  retention_hours: 6
+  maximum_value_bytes: 1048576
+  expected_peak_bytes_per_second: 32768
+quotas:
+  producer_bytes_per_second: 65536
+  consumer_bytes_per_second: 262144
