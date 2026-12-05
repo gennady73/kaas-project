@@ -1,5 +1,56 @@
 # Validation tests
 
+```mermaid
+flowchart LR
+  subgraph People[" "]
+    direction TB
+    Team([Application team])
+    Owner([Platform owner])
+    Ops([Operations])
+  end
+  subgraph Config["Configuration path"]
+    direction LR
+    Git[Git: kaas-project]
+    Check[Request check runner]
+    Argo[Argo CD]
+    Op[Streams operator]
+  end
+  subgraph Data["Event path"]
+    direction LR
+    App[Producer and consumer apps]
+    Kafka[(Kafka kaas-dev)]
+    Reg[Apicurio Registry]
+  end
+  subgraph Watch["Watching"]
+    Mon[Monitoring and alerts]
+  end
+  Team -->|request PR| Git
+  Owner -->|starts| Check
+  Check -->|verdict| Git
+  Git -->|pinned commit| Argo
+  Owner -->|syncs| Argo
+  Argo --> Op
+  Op -->|topics, users, ACLs, quotas| Kafka
+  Owner -->|credentials, CA, tokens| App
+  Owner -->|publishes schemas| Reg
+  Team -->|builds and runs| App
+  App <-->|events| Kafka
+  App -.->|reads schema| Reg
+  Kafka -->|metrics| Mon
+  Mon -->|alerts| Ops
+  classDef focus fill:#ddf4ff,stroke:#0969da,stroke-width:2px,color:#0a3069
+  classDef dim fill:#f6f8fa,stroke:#d0d7de,color:#8c959f
+  style People fill:none,stroke:none
+  style Config fill:none,stroke:#d0d7de,stroke-dasharray:4
+  style Data fill:none,stroke:#d0d7de,stroke-dasharray:4
+  style Watch fill:none,stroke:#d0d7de,stroke-dasharray:4
+  class Owner,Git,Check,Kafka focus
+  class Team,Ops,Argo,Op,App,Reg,Mon dim
+  linkStyle 0,3,4,5,6,7,8,9,10,11,12,13 stroke:#d0d7de,color:#8c959f
+```
+
+Highlighted: the part the request check uses. It tests against dedicated smoke topics in the same Kafka cluster, never a tenant's topics. The whole map is in [Architecture](../docs/architecture.md).
+
 Tests that check a request, or the platform itself, before a decision. Nothing here is part of the running service, and no Argo Application manages these files. Each test creates what it needs for a run and removes it afterwards.
 
 | Test | Use it | Who | Files |
@@ -47,7 +98,7 @@ Checks, in short (the exact rules and thresholds are in [`request-check/`](reque
 | Catch-up | Consumer lag returned to 0 within one minute of the last send |
 | Health | No broker restart and no under-replicated partition during the run |
 
-`evaluate.py` turns a record into APPROVE, REJECT or INCONCLUSIVE. Since December 5, 2026, `kaas/request-check` is a required status on `main` (ruleset `topic-request-check`), so a request PR can merge only after APPROVE.
+`evaluate.py` turns a record into APPROVE, REJECT or INCONCLUSIVE. `kaas/request-check` is a required status on `main` (ruleset `topic-request-check`), so a request PR can merge only after APPROVE.
 
 The account can only reach topics and groups that start with `kaas-dev-smoke-`, so it can never read or write a tenant's data.
 
@@ -61,8 +112,8 @@ The account can only reach topics and groups that start with `kaas-dev-smoke-`, 
 
 ## Evidence store dashboard
 
-`evidence-sink/prometheusrule.yaml` records free space and availability of the test evidence store in `kaas-demo` (PVC `kaas-r2-native-evidence`, Deployment `kaas-r2-evidence`). Earlier test runs stored their results there. The Deployment has been scaled to zero since the December cleanup, and the 3 GiB volume is kept. Retire this rule when the evidence store itself is retired.
+`evidence-sink/prometheusrule.yaml` records free space and availability of the test evidence store in `kaas-demo` (PVC `kaas-r2-native-evidence`, Deployment `kaas-r2-evidence`). Earlier test runs stored their results there. The Deployment is scaled to zero, and the 3 GiB volume is kept. Retire this rule when the evidence store itself is retired.
 
 ## Current state in the sandbox
 
-Copies of all six objects are live: the four `kaas-dev-smoke-*` topics and `kaas-smoke-client` in `kaas-kafka`, and `kaas-dashboard-evidence-platform` in `kaas-demo`. They are left from the November and December runs. Argo still lists them under `kaas-demo-kafka` and `kaas-dashboard-recordings`, because they were created under those apps. Their `IgnoreExtraneous` and `Prune=false,Delete=false` annotations keep Argo from reporting or removing them. They can stay until the next test run. A run can reuse them, or `oc delete` them first and apply the copies from this folder.
+Copies of all six objects are live: the four `kaas-dev-smoke-*` topics and `kaas-smoke-client` in `kaas-kafka`, and `kaas-dashboard-evidence-platform` in `kaas-demo`. They are left from earlier test runs. Argo still lists them under `kaas-demo-kafka` and `kaas-dashboard-recordings`, because they were created under those apps. Their `IgnoreExtraneous` and `Prune=false,Delete=false` annotations keep Argo from reporting or removing them. They can stay until the next test run. A run can reuse them, or `oc delete` them first and apply the copies from this folder.
