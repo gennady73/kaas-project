@@ -1,18 +1,13 @@
 # Runs the request check for one tenant request PR on the in-cluster runner and posts the verdict on the PR.
 #
-# Starts by itself when a pull request from a branch of this repository adds or changes tenants/<name>/request.yaml.
-# Only users with write access can push such a branch. A pull request from a fork never starts it: the owner
-# reviews the request and starts the check by hand (Actions > Request check > Run workflow, with the PR number).
-# It never runs code from the PR: pull_request_target uses this file as it is on main, the job checks out main,
-# and it reads only the PR's request file through the API.
+# Started in two ways, both workflow_dispatch: by the Request gate workflow, for a request PR from a branch of this
+# repository, or by hand (Actions > Request check > Run workflow, with the PR number), for a fork PR or a re-run.
+# It never runs code from the PR: it checks out main and reads only the PR's request file through the API.
+# pull_request_target is not used: GitHub blocks it by default on public repositories.
 # See validation/request-check/runner/README.md.
 name: Request check
 
 on:
-  pull_request_target:
-    types: [opened, synchronize, reopened]
-    paths:
-      - tenants/*/request.yaml
   workflow_dispatch:
     inputs:
       pr:
@@ -34,14 +29,12 @@ concurrency:
 
 jobs:
   check:
-    # Never for a fork: its branch can be written by someone without write access to this repository.
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: kaas-request-check
     timeout-minutes: 30
     env:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-      PR: ${{ inputs.pr || github.event.pull_request.number }}
+      PR: ${{ inputs.pr }}
     steps:
       - name: Check out main
         uses: actions/checkout@v4
