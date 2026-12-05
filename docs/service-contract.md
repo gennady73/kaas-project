@@ -20,7 +20,7 @@ Contacts, support hours and a backup responder are not assigned yet. Fill them i
 | Size limits | 3 MiB per record on the broker. The client's own limits also apply. |
 | Rate limits | Quotas per user, e.g. producer 64 KiB/s and consumer 256 KiB/s for tenant A |
 | Access | TLS with SCRAM per user, literal topic and group ACLs, Registry roles through Keycloak |
-| Changes | Pull request, review, manual sync. No automatic topic creation. |
+| Changes | Pull request, review, manual sync. No automatic topic creation. A new or changed topic request merges only after the request check approves it. |
 
 ## What applications must do
 
@@ -31,14 +31,12 @@ Contacts, support hours and a backup responder are not assigned yet. Fill them i
 
 ## Limits and gaps
 
-- **Manual:** onboarding, credential delivery, Registry tokens (5 minutes, no refresh).
+- **Manual:** starting the request check, Argo sync, credential delivery, Registry tokens (5 minutes, no refresh).
 - **Missing:**
-  - alert notification routing (alert rules exist; nothing is sent)
-  - consumer-lag metrics
-  - alert delivery
+  - alert delivery (alert rules exist, including consumer lag; no notification route sends them anywhere)
   - outside-cluster access
   - a standard serializer (the example uses a custom envelope)
   - per-tenant namespaces
   - production sizing
   - backup and restore for Registry and PostgreSQL
-- **Tested:** the four-event example (Dec 4, 2026), and one controlled follower restart. Nothing broader is qualified.
+- **Tested:** the four-event example (Dec 4, 2026), one controlled follower restart, and one request check from GitHub (tenant c sample, APPROVE, Dec 5, 2026). Nothing broader is qualified.

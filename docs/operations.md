@@ -11,14 +11,16 @@ You watch the service, coordinate changes and lead incidents. Platform fixes con
 | Consumer lag | `kaas:consumergroup_lag` by group and topic, from Kafka Exporter (`kaas:kafka_exporter_up` shows whether it is scraped) |
 | Processing errors | From the application teams |
 | Argo sync state | `oc get applications -n openshift-gitops` |
+| Request check runner | `oc get pods -n arc-systems` shows the controller and the `kaas-request-check` listener Running. If a check stays queued, look there first. When the GitHub token expires, the runner stops taking jobs; renew it as in the [runner README](../validation/request-check/runner/README.md). |
 
 **Alerts:** `kaas-alerts` (in `environments/sandbox/monitoring/recording-rules/alerts.yaml`) raises offline partitions, under-min-ISR, under-replication, controller problems, missing broker metrics, high consumer lag and a down exporter. They show under Observe → Alerting. **No notification route is configured yet**, so they don't reach anyone by email or chat until one is added.
 
 ## Changes
 
 1. The application team opens a pull request.
-2. Platform reviews the diff, merges and pins the commit, then syncs the one Application by hand.
-3. Operations confirms the resources are Ready.
+2. For a topic request, Platform runs the request check. The pull request can merge only after APPROVE.
+3. Platform reviews the diff, merges and pins the commit, then syncs the one Application by hand.
+4. Operations confirms the resources are Ready.
 
 Be careful with changes to retention, partitions and credentials: they can't simply be reverted with Git.
 
