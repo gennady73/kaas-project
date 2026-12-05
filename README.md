@@ -18,7 +18,7 @@ The service is running in the sandbox cluster. This repository describes it and 
 | Path | What it is |
 |---|---|
 | `environments/sandbox/` | The live service configuration: Kafka, Registry with PostgreSQL, monitoring, and tenants A and B. Argo CD syncs these by hand. |
-| `tenants/template/` | Request, topic and user templates for a new tenant |
+| `tenants/` | The request template for a new tenant, and the generator that turns a request into its topic and user files |
 | `gitops/` | Argo CD AppProjects and Applications that deploy `environments/sandbox/` |
 | `validation/` | Tests that back a decision: the request check (run from GitHub on an in-cluster runner), a proposed 24-hour simulation, and the evidence store dashboard |
 | `examples/orders-warehouse/` | A working example: Orders publishes `OrderCreated` and Warehouse processes it. Includes source, schema, Job manifest and a [reference run](examples/orders-warehouse/README.md#the-reference-run) to compare against. |
