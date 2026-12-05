@@ -9,7 +9,7 @@ The verdict is posted on the tenant's pull request as the commit status `kaas/re
 1. A tenant opens a PR that adds or changes one file, `tenants/<name>/request.yaml`.
 2. **Request gate** (`.github/workflows/request-gate.yml`, GitHub-hosted runner) marks the PR `kaas/request-check: pending`.
    A PR without a request file gets `success` at once, so it isn't blocked.
-3. The owner reviews the request and opens **Actions > Request check > Run workflow** with the PR number.
+3. **Request check** starts by itself when the PR comes from a branch of this repository. For a PR from a fork it does not start: the owner reviews the request and opens **Actions > Request check > Run workflow** with the PR number. The same button runs a check again.
 4. **Request check** (`.github/workflows/request-check.yml`) runs on the in-cluster runner:
    - checks out `main`, never the PR;
    - reads the request file from the PR head commit through the API (`gh_check.py resolve`). It refuses a PR that is closed or that changes any other file;
@@ -25,9 +25,10 @@ against self-hosted runners on public repositories, because a workflow from a PR
 
 | Risk | Guard |
 |---|---|
-| A PR runs its own code on the runner | The only workflow that targets the runner is `workflow_dispatch`. Only users with write access can start it. It runs `main`'s code and treats the request file as data. |
+| A PR runs its own code on the runner | The only workflow that targets the runner starts in two ways: by hand (`workflow_dispatch`), or by itself (`pull_request_target`) for a PR from a branch of this repository. Both need write access to the repository. Either way it runs the workflow and code from `main` and treats the request file as data. |
+| A request loads the cluster without review | A check that starts by itself has not been read by the owner first. The limits in `checks.json` bound what any request can ask for, and are checked before anything touches the cluster. |
 | A PR edits the workflow | Changes to `.github/` take effect only after merge to `main`. A PR that touches anything besides its request file is refused. |
-| A PR from a fork | Fork workflows need approval (setting below). The gate only reads the file list. |
+| A PR from a fork | The check never starts by itself for a fork (the job's `if`). Fork workflows need approval (setting below). The gate only reads the file list. |
 | The runner's cluster access | Service account `kaas-request-check` in `rbac.yaml`: Jobs, ConfigMaps, and Secrets it creates and deletes but cannot read in `kaas-demo`; in `kaas-kafka` only read access to the smoke account, its topics, the CA and broker pods, plus `patch` on the `kaas-smoke-client` quota. No cluster-wide rights. |
 | Two checks at once | `maxRunners: 1` and a workflow concurrency group. Every run shares the smoke account's quota. |
 | Runner privileges | No Docker-in-Docker, no privileged pod. UID 1001 under the `nonroot-v2` SCC. A fresh pod per job, deleted after it. |
