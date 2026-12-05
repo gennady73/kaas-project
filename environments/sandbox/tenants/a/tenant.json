@@ -1,4 +1,4 @@
 {
   "tenant": "a",
-  "sync": "manual"
+  "sync": "auto"
 }

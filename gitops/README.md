@@ -46,8 +46,9 @@ Order matters when a change spans apps. Sync Kafka first, then monitoring collec
 
 ## Tenant applications
 
-Status: **prepared, not applied to the sandbox yet.** Until the migration below is done, tenants A and B are still
-the two hand-made Applications, pinned to a commit.
+Status: **applied to the sandbox on 5 December 2026.** The ApplicationSet took over the two existing
+Applications for tenants A and B without a sync and without changing a topic or a user. Tenant A is the pilot
+for `auto`; tenant B is `manual`.
 
 `tenants-applicationset.yaml` creates one Application, `kaas-sbx-tenants-<x>`, for every
 `environments/sandbox/tenants/<x>/tenant.json` on `main`. A new tenant needs no change in this folder. The
@@ -86,15 +87,12 @@ While frozen, Argo CD shows the window on each tenant Application. `oc apply -f 
 also removes the window, because the file has none, so do not run it during a freeze. Record when and why a
 freeze was set.
 
-### Migration of tenants A and B (once)
+### Migration of tenants A and B (done)
 
-1. `oc apply -f gitops/bootstrap/appprojects.yaml` adds the shared project `kaas-sbx-tenants`.
-2. `oc apply -f gitops/bootstrap/tenants-applicationset.yaml`. The ApplicationSet takes over the existing
-   Applications `kaas-sbx-tenants-a` and `-b` by name: project becomes `kaas-sbx-tenants`, revision becomes
-   `main`, mode stays manual. No topic or user changes, and both should stay Synced.
-3. Check both Applications, then switch one tenant to `"auto"` in a pull request and confirm a merged change is
-   applied without a manual Sync.
-4. Afterwards the old projects `kaas-sbx-tenants-a` and `-b` can be removed from `appprojects.yaml` and the cluster.
+`oc apply -f gitops/bootstrap/appprojects.yaml`, then `oc apply -f gitops/bootstrap/tenants-applicationset.yaml`.
+The ApplicationSet adopted `kaas-sbx-tenants-a` and `-b` by name: project `kaas-sbx-tenants`, revision `main`,
+both Synced and Healthy. The old projects `kaas-sbx-tenants-a` and `-b` are unused and can be removed from
+`appprojects.yaml` and the cluster.
 
 The ApplicationSet has `preserveResourcesOnDeletion: true`: deleting it, or a `tenant.json`, removes only the
 Argo CD Application and leaves the tenant's topics and users on the cluster.
