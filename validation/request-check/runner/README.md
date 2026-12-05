@@ -37,12 +37,7 @@ against self-hosted runners on public repositories, because a workflow from a PR
 
 ### Once, on GitHub
 
-0. **Workflows.** They are kept in `runner/workflows/` because my GitHub access can't write to `.github/workflows/`. Copy them there and push, from your clone:
-   ```sh
-   git checkout main && git pull
-   mkdir -p .github/workflows && cp validation/request-check/runner/workflows/*.yml .github/workflows/
-   git add .github/workflows && git commit -m "Add the request check workflows" && git push
-   ```
+0. **Workflows.** They live in `.github/workflows/`. Claude's GitHub access can't write there, so the owner pushes any change to them.
 1. **Token for ARC.** Personal accounts can't use a GitHub App with ARC; GitHub's docs require an app owned by an organization.
    Create a fine-grained token at **Settings > Developer settings > Fine-grained tokens > Generate new token**:
    - Resource owner `gennady73`, Repository access **Only select repositories** > `kaas-project`.
@@ -54,8 +49,18 @@ against self-hosted runners on public repositories, because a workflow from a PR
    `ghcr.io/gennady73/kaas-request-runner:2.338.2-1`. Then open the package (your profile > Packages > `kaas-request-runner` > Package settings)
    and set **Change visibility > Public**, so the cluster can pull it without a pull secret. It holds no secrets.
 5. **Required status** (after the first check has run, so GitHub knows the name):
-   Settings > Rules > Rulesets > New branch ruleset, target `main`, **Require status checks to pass** > add `kaas/request-check`.
-   Add yourself under *Bypass list* if you want to merge your own PRs while the runner is down.
+   Settings > Rules > Rulesets > New branch ruleset. The ruleset in use, `topic-request-check`:
+
+   | Setting | Value | Why |
+   |---|---|---|
+   | Enforcement status | Active | |
+   | Bypass list | `gennady73`, Always allow | The owner can merge while the runner is down. GitHub then offers a "merge without waiting" option on a request PR, so use it only for that. |
+   | Target branches | Default (`main`) | |
+   | Restrict deletions | On | |
+   | Require status checks to pass | On, check `kaas/request-check`, source **GitHub Actions** | Both workflows post the status with the Actions token. Pinning the source means a status posted any other way doesn't count. |
+   | Require branches to be up to date | Off | The check reads only the request file, so a newer `main` doesn't change its result. |
+   | Block force pushes | On | |
+   | Require a pull request before merging | Off | Not needed yet. A direct push to `main` by anyone outside the bypass list still needs the check. |
 
 ### Once, on the cluster (platform owner, logged in with `oc`)
 
@@ -80,6 +85,17 @@ helm install kaas-request-check --namespace arc-runners --version 0.15.0 \
   -f scale-set-values.yaml $CHARTS/gha-runner-scale-set
 ```
 
+On Windows (PowerShell), steps 1, 2 and 4 are the same commands on one line each. Step 3 has no `/dev/stdin`, so the token goes in as an argument, visible to other local processes only while `oc` runs, and still never in the command history:
+
+```powershell
+$s = Read-Host 'GitHub token' -AsSecureString
+$t = [Net.NetworkCredential]::new('', $s).Password
+oc create secret generic kaas-arc-github -n arc-runners --from-literal=github_token=$t
+Remove-Variable s, t
+```
+
+`oc apply -f rbac.yaml` on a namespace made earlier with `oc create` warns about a missing `last-applied-configuration` annotation. It's harmless; `oc` adds the annotation.
+
 Check:
 
 ```sh
@@ -99,6 +115,16 @@ helm uninstall arc -n arc-systems
 oc delete -f rbac.yaml
 ```
 
+## Installed
+
+| Date | What |
+|---|---|
+| 2026-12-04 | Runner image `ghcr.io/gennady73/kaas-request-runner:2.338.2-1` built by the Runner image workflow, package public |
+| 2026-12-04 | Secret `kaas-arc-github` in `arc-runners` (fine-grained token, `kaas-project` only) |
+| 2026-12-05 | `rbac.yaml` applied; Helm releases `arc` (arc-systems) and `kaas-request-check` (arc-runners), chart 0.15.0. Pods `arc-gha-rs-controller` and `kaas-request-check-…-listener` Running. |
+| 2026-12-05 | First check from GitHub on test PR 12 (tenant c sample request): run `pr12-47493480820-1`, 2 min 51 s, **APPROVE**, all 7 checks PASS, status `kaas/request-check: success` posted on the PR. PR closed unmerged. |
+| 2026-12-05 | Ruleset `topic-request-check` active on `main` |
+
 ## Run a check
 
 Actions > **Request check** > Run workflow > PR number > Run. The run summary shows the verdict; the PR shows the status.
@@ -113,6 +139,6 @@ Exit codes and verdicts are the same as for `run_check.py`. The job fails unless
 | `scale-set-values.yaml` | Runner scale set values: repository, token Secret, one runner at most, service account, security context |
 | `rbac.yaml` | Namespace `arc-runners`, service account `kaas-request-check` and its Roles |
 | `gh_check.py` | Reads the request file of a PR; posts the verdict as a commit status |
-| `workflows/request-check.yml` | The check, started by the owner. Copy to `.github/workflows/`. |
-| `workflows/request-gate.yml` | Marks each PR pending or passed. Copy to `.github/workflows/`. |
-| `workflows/runner-image.yml` | Builds the runner image on a GitHub-hosted runner. Copy to `.github/workflows/`. |
+| `../../../.github/workflows/request-check.yml` | The check, started by the owner |
+| `../../../.github/workflows/request-gate.yml` | Marks each PR pending or passed |
+| `../../../.github/workflows/runner-image.yml` | Builds the runner image on a GitHub-hosted runner |
