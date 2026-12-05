@@ -1,0 +1,22 @@
+tenant: c
+owners:
+  producer: test-owner
+  consumer: test-owner
+  schema: test-owner
+  support_contact: test-owner
+stream:
+  topic: kaas-sbx-c-orders
+  partitions: 3
+  retention_hours: 6
+  maximum_value_bytes: 1048576
+  expected_peak_bytes_per_second: 32768
+  expected_daily_original_value_bytes: 1073741824
+  activity_and_overlap: test request for the automatic request check; not a real tenant
+quotas:
+  producer_bytes_per_second: 65536
+  consumer_bytes_per_second: 262144
+schema:
+  artifact: test-artifact
+  format: AVRO
+  version: 1
+  compatibility: BACKWARD
