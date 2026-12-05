@@ -13,7 +13,7 @@ Orders publishes `OrderCreated` and Warehouse processes it. Both run as two role
 | `deploy/registry-v1-publication.json` | Registry API calls that published v1 (already done) |
 | `tools/registry-tokens/` | Issues the two short-lived Registry reader tokens |
 | `Dockerfile` | Runtime image |
-| `result/demo-20261204-1844/` | Latest passing run: journal, 4 receipts, hashes |
+| `result/demo-20261204-1844/` | The reference run: journal, 4 receipts, hashes. See [below](#the-reference-run). |
 
 ## What it does
 
@@ -32,5 +32,17 @@ It refuses to start unless the consumer group is empty and fully caught up, and 
 4. **Operations:** start it with `oc patch job kaas-orders-warehouse-<RUN_ID> -n kaas-demo -p '{"spec":{"suspend":false}}'`.
 5. **Operations:** confirm the Job Completed with `KAAS_CLIENT_EXIT 0`, committed = start + 4, and lag 0. Copy the evidence from the log into `result/<RUN_ID>/`.
 6. **Platform:** suspend the Job again. The tokens expire on their own.
+
+## The reference run
+
+`result/<RUN_ID>/` keeps the output of a passing run: `journey.jsonl` (each stage: schema resolved, sent, acknowledged, stored, committed), one receipt per event, and `SHA256SUMS` over those files. It is kept in Git because it shows what a correct run looks like, step by step, and it is used three ways:
+
+| Who | Uses it to |
+|---|---|
+| Developers | Compare their own client's journal and receipts with a known-good run, stage by stage. |
+| Operations | Reconcile an incident the same way: match sent, acknowledged, stored and committed events by event ID. The reference run shows the records to ask for. |
+| Platform | Check the service after a change (Kafka upgrade, config change, new tenant setup): run the example again and compare the new result with the reference. |
+
+The hashes show the files were not edited after the run. Credentials never appear in it. When a new run replaces the reference, copy it in with its hashes and update the link in the Files table.
 
 The last image built is `image-registry.openshift-image-registry.svc:5000/kaas-demo/kaas-orders-warehouse@sha256:08dac328…83f5`. It produces order IDs `DEMO-a-<n>`. The current `main.go` produces `DEMO-<tenant>-<runId>-<n>`, so rebuild the image to get the new format.

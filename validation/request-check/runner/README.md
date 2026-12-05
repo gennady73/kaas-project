@@ -117,13 +117,13 @@ oc delete -f rbac.yaml
 
 ## Installed
 
-| Date | What |
+| Where | What |
 |---|---|
-| 2026-12-04 | Runner image `ghcr.io/gennady73/kaas-request-runner:2.338.2-1` built by the Runner image workflow, package public |
-| 2026-12-04 | Secret `kaas-arc-github` in `arc-runners` (fine-grained token, `kaas-project` only) |
-| 2026-12-05 | `rbac.yaml` applied; Helm releases `arc` (arc-systems) and `kaas-request-check` (arc-runners), chart 0.15.0. Pods `arc-gha-rs-controller` and `kaas-request-check-…-listener` Running. |
-| 2026-12-05 | First check from GitHub on test PR 12 (tenant c sample request): run `pr12-47493480820-1`, 2 min 51 s, **APPROVE**, all 7 checks PASS, status `kaas/request-check: success` posted on the PR. PR closed unmerged. |
-| 2026-12-05 | Ruleset `topic-request-check` active on `main` |
+| GitHub Packages | Runner image `ghcr.io/gennady73/kaas-request-runner:2.338.2-1`, built by the Runner image workflow, public |
+| `arc-runners` | Secret `kaas-arc-github` (fine-grained token, `kaas-project` only) |
+| `arc-systems`, `arc-runners` | `rbac.yaml` applied; Helm releases `arc` and `kaas-request-check`, chart 0.15.0 |
+| `main` | Ruleset `topic-request-check` active |
+| First check | Test PR 12 (tenant c sample request): run `pr12-47493480820-1`, 2 min 51 s, **APPROVE**, all 7 checks PASS, status posted on the PR. PR closed unmerged. |
 
 ## Run a check
 

@@ -14,7 +14,7 @@ Decides a tenant topic request from evidence. A request is approved only when a 
 |---|---|---|
 | `checks.json` | Thresholds and platform limits. Tune them here. | New |
 | `prepare_cases.py` | Expected records for the run, sized from the request: 1 KiB, 64 KiB, half of max and exactly max, on each of the four smoke topics | `kaas-demo/tests/dev-smoke/prepare_cases.py` |
-| `Smoke.java` | Smoke client: sends every expected record with `acks=all`, receives and checksums each one, commits offsets | `kaas-demo/tests/dev-smoke/Smoke.java` (PASS 2026-11-23) |
+| `Smoke.java` | Smoke client: sends every expected record with `acks=all`, receives and checksums each one, commits offsets | `kaas-demo/tests/dev-smoke/Smoke.java` (passed there) |
 | `reconcile.py` | Delivery check of the client log against the expected records | `kaas-demo/tests/dev-smoke/reconcile.py` |
 | `build_record.py` | Joins the request, delivery result, perf test output and platform facts into one evidence record | New |
 | `evaluate.py` | Applies the checks and prints the verdict | New |

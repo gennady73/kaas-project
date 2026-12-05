@@ -1,5 +1,27 @@
 # Service contract
 
+The contract is what crosses the line between the application teams and the service: events, schemas and change requests.
+
+```mermaid
+flowchart LR
+  subgraph Apps["Application teams"]
+    App[Producer and consumer apps]
+    Team([Team])
+  end
+  subgraph Service["KaaS service"]
+    Kafka[(Kafka)]
+    Reg[Apicurio Registry]
+    Git[Git and request check]
+  end
+  App <-->|"events: acks=all, quotas, 6 h retention, 3 MiB max"| Kafka
+  App -.->|"schemas: read with short-lived tokens"| Reg
+  Team -->|"changes: pull request, checked and reviewed"| Git
+  classDef focus fill:#ddf4ff,stroke:#0969da,stroke-width:2px,color:#0a3069
+  classDef dim fill:#f6f8fa,stroke:#d0d7de,color:#8c959f
+  class App,Team dim
+  class Kafka,Reg,Git focus
+```
+
 ## Roles
 
 | Role | Owns | Hands to |
@@ -39,4 +61,4 @@ Contacts, support hours and a backup responder are not assigned yet. Fill them i
   - per-tenant namespaces
   - production sizing
   - backup and restore for Registry and PostgreSQL
-- **Tested:** the four-event example (Dec 4, 2026), one controlled follower restart, and one request check from GitHub (tenant c sample, APPROVE, Dec 5, 2026). Nothing broader is qualified.
+- **Tested:** the four-event [reference run](../examples/orders-warehouse/README.md#the-reference-run), one controlled follower restart, and one request check from GitHub (tenant c sample, APPROVE). Nothing broader is qualified.
