@@ -6,6 +6,7 @@ metadata:
   labels:
     strimzi.io/cluster: kaas-dev
     kaas.example.com/tenant: kaas-sbx-a
+    kaas.example.com/sync: auto
 spec:
   topicName: kaas-sbx-a-events
   partitions: 1
