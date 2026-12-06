@@ -1,7 +1,7 @@
 # Credential delivery with External Secrets
 
-Status: **installed on the sandbox and verified for tenant A on 5 December 2026**, applied by hand with
-`oc apply -k`. No Argo CD Application reads these folders yet. Tenant B still uses hand-copied Secrets.
+Status: **installed on the sandbox and in use for tenants A and B.** The operator and its config were applied by
+hand with `oc apply -k`. Each tenant's delivery folder is applied by the tenant's Argo CD Application.
 
 ## What it does
 
@@ -16,8 +16,7 @@ every hour, so a rotated password or a renewed CA arrives without anyone handlin
 | --- | --- | --- |
 | `operator/` | Namespace, OperatorGroup and Subscription (`redhat-operators`, channel `stable-v1`) | 1 |
 | `config/` | `ExternalSecretsConfig` named `cluster`, which makes the operator deploy External Secrets | 2, after the operator is ready |
-| `../tenants/a/delivery/` | Tenant A: reader account, Role, SecretStore and two ExternalSecrets | 3 |
-| `../tenants/b/delivery/` | Tenant B: the same pattern. Prepared, not applied yet | 3 |
+| `../tenants/<x>/delivery/` | Per tenant: reader account, Role, SecretStore and two ExternalSecrets | 3, by the tenant's Argo CD Application |
 
 ## Access model
 
@@ -46,14 +45,36 @@ Operator 1.3.0 from `redhat-operators`, channel `stable-v1`.
 | Client in `kaas-demo` using only the delivered Secrets | 20 records produced with `acks=all`, 20 of 20 consumed |
 | Tenant A producer on tenant B's topic | Refused with `TopicAuthorizationException` |
 
-Not verified yet: password rotation (delete the source user Secret and confirm the new password arrives within
-the refresh interval), and the consumer group permission, because the test read the partition without a group.
+### Under Argo CD, tenant B and rotation (6 December 2026)
+
+| Check | Result |
+| --- | --- |
+| Tenant A's Application (`auto`) takes over the six hand-applied delivery objects | Synced by itself about 4 minutes after the merge; delivered Secrets unchanged by hash |
+| Tenant B's Application (`manual`) after a manual Sync | Six delivery objects created, store Valid, both Secrets synced and matching the source |
+| Isolation between tenants | Each reader account is refused for the other tenant's Secrets and for listing |
+| Rotation of tenant A's producer password | New password issued within a second; after a forced refresh the delivered Secret matched it; a client using only the delivered Secret produced 5 records with `acks=all` |
+
+Not verified yet: the automatic hourly pickup of a rotated password (the refresh was forced), the store's
+behaviour while a source Secret is missing for longer than a moment, and the consumer group permission with a
+delivered Secret.
+
+## Rotating a password
+
+1. Delete the user's Secret in `kaas-kafka`, for example `oc delete secret kaas-sbx-a-producer -n kaas-kafka`.
+   The User Operator creates a new password at once. From then on Kafka accepts only the new one.
+2. Refresh the delivered Secret right away, otherwise clients fail to authenticate until the next hourly refresh:
+   `oc annotate externalsecret kaas-sbx-a-producer-kafka -n kaas-demo force-sync=$(date +%s) --overwrite`
+3. Restart clients that read the password only at start.
+
+A hand-copied Secret is not updated by this. After the rotation test, the old hand-copied `kaas-sbx-a-producer`
+in `kaas-demo` holds a password that no longer works; clients must mount `kaas-sbx-a-producer-kafka`.
 
 ## New tenants
 
-`tenants/generate.py` writes the same files for a new tenant into `environments/sandbox/tenants/<x>/delivery/`.
-The delivery namespace, bootstrap address and CA Secret name come from `tenants/defaults.json`. Apply the folder
-with `oc apply -k` after the tenant's users are Ready.
+`tenants/generate.py` writes the same files for a new tenant into `environments/sandbox/tenants/<x>/delivery/`
+and lists the folder in the tenant's kustomization, so the tenant's Argo CD Application applies it. The delivery
+namespace, bootstrap address and CA Secret name come from `tenants/defaults.json`. Argo CD's access to the
+delivery kinds in `kaas-demo` comes from `gitops/bootstrap/tenant-delivery-access.yaml`.
 
 The delivered Secrets use new names (`<user>-kafka`). The hand-copied Secrets that the example applications mount
-today are left untouched.
+today are left untouched, and the one for tenant A's producer is stale since the rotation test.
