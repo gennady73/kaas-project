@@ -116,7 +116,7 @@ both Synced and Healthy. The old projects `kaas-sbx-tenants-a` and `-b` are unus
 The ApplicationSet has `preserveResourcesOnDeletion: true`: deleting it, or a `tenant.json`, removes only the
 Argo CD Application and leaves the tenant's topics and users on the cluster.
 
-Credential delivery (`tenants/<x>/delivery/`) becomes part of a tenant's Application when the tenant's `kustomization.yaml` lists `delivery`. The shared project allows the delivery kinds in `kaas-kafka` and `kaas-demo` for that. Until a tenant's kustomization lists it, apply the folder with `oc apply -k`.
+Credential delivery (`tenants/<x>/delivery/`) is part of each tenant's Application: the tenant's `kustomization.yaml` lists `delivery`, and the shared project allows the delivery kinds in `kaas-kafka` and `kaas-demo`. The generator writes it this way for a new tenant.
 
 ## Test objects outside Argo
 
