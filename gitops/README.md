@@ -6,6 +6,7 @@
 |---|---|
 | `appprojects.yaml` | Seven AppProjects. Each one limits its apps to this repo, one or two namespaces, and a short list of resource kinds. |
 | `applications.yaml` | Five platform Applications, each pinned to a reviewed commit of this repo. Manual sync only: no automated policy, no prune. |
+| `tenant-delivery-access.yaml` | A Role and RoleBinding in `kaas-demo` that let the Argo CD application controller create and update the credential delivery objects (ServiceAccount, SecretStore, ExternalSecret). No delete. |
 | `tenants-applicationset.yaml` | One ApplicationSet that creates an Application for every tenant folder. See [Tenant applications](#tenant-applications). |
 
 | Application | Project | Path |
