@@ -143,15 +143,29 @@ metadata:
   name: kaas-sbx-tenants
   namespace: openshift-gitops
 spec:
-  description: Tenant topics and users, one Application per tenant folder
+  description: Tenant topics, users and credential delivery, one Application per tenant folder
   sourceRepos:
     - https://github.com/gennady73/kaas-project.git
   destinations:
     - server: https://kubernetes.default.svc
       namespace: kaas-kafka
+    # Credential delivery: the tenant's client namespace.
+    - server: https://kubernetes.default.svc
+      namespace: kaas-demo
   clusterResourceWhitelist: []
   namespaceResourceWhitelist:
     - group: "kafka.strimzi.io"
       kind: KafkaTopic
     - group: "kafka.strimzi.io"
       kind: KafkaUser
+    # Credential delivery with External Secrets.
+    - group: ""
+      kind: ServiceAccount
+    - group: "rbac.authorization.k8s.io"
+      kind: Role
+    - group: "rbac.authorization.k8s.io"
+      kind: RoleBinding
+    - group: "external-secrets.io"
+      kind: SecretStore
+    - group: "external-secrets.io"
+      kind: ExternalSecret

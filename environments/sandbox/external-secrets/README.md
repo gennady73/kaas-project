@@ -16,7 +16,8 @@ every hour, so a rotated password or a renewed CA arrives without anyone handlin
 | --- | --- | --- |
 | `operator/` | Namespace, OperatorGroup and Subscription (`redhat-operators`, channel `stable-v1`) | 1 |
 | `config/` | `ExternalSecretsConfig` named `cluster`, which makes the operator deploy External Secrets | 2, after the operator is ready |
-| `../tenants/a/delivery/` | Pilot for tenant A: reader account, Role, SecretStore and two ExternalSecrets | 3 |
+| `../tenants/a/delivery/` | Tenant A: reader account, Role, SecretStore and two ExternalSecrets | 3 |
+| `../tenants/b/delivery/` | Tenant B: the same pattern. Prepared, not applied yet | 3 |
 
 ## Access model
 
