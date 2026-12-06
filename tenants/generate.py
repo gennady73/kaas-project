@@ -288,7 +288,7 @@ def plan(request_path, root=ROOT):
     current = listing.read_text() if listing.exists() else ''
     return {
         base / tenant / 'resources.yaml': resources,
-        base / tenant / 'kustomization.yaml': KUSTOMIZATION + '- resources.yaml\n',
+        base / tenant / 'kustomization.yaml': KUSTOMIZATION + '- resources.yaml\n- delivery\n',
         base / tenant / 'tenant.json': tenant_file(base / tenant / 'tenant.json', tenant, defaults['sync']),
         base / tenant / 'delivery' / 'resources.yaml': delivery,
         base / tenant / 'delivery' / 'kustomization.yaml': KUSTOMIZATION + '- resources.yaml\n',
