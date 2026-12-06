@@ -183,8 +183,8 @@ spec:
         configMap:
           name: kaas-orders-warehouse-RUN_ID-runtime
       - name: kafka-ca
-        configMap:
-          name: kaas-r2-cluster-ca
+        secret:
+          secretName: kaas-sbx-a-producer-kafka
           items:
           - key: ca.crt
             path: ca.crt
@@ -198,14 +198,14 @@ spec:
           defaultMode: 292
       - name: producer
         secret:
-          secretName: kaas-sbx-a-producer
+          secretName: kaas-sbx-a-producer-kafka
           items:
           - key: password
             path: password
           defaultMode: 292
       - name: consumer
         secret:
-          secretName: kaas-sbx-a-consumer
+          secretName: kaas-sbx-a-consumer-kafka
           items:
           - key: password
             path: password
