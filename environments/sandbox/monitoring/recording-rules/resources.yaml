@@ -60,6 +60,10 @@ spec:
       expr: max by (consumergroup, topic) (kafka_consumergroup_lag{namespace="kaas-kafka",kaas_cluster="kaas-dev",kaas_component="kafka-exporter"})
       labels:
         kaas_service: kaas-dev
+    - record: kaas:quota_throttle_ms
+      expr: max by (quota_user, quota_type) (kaas_kafka_quota_throttle_time_milliseconds{namespace="kaas-kafka",kaas_cluster="kaas-dev",kaas_component="broker"})
+      labels:
+        kaas_service: kaas-dev
     - record: kaas:kafka_exporter_up
       expr: max(up{namespace="kaas-kafka",kaas_cluster="kaas-dev",kaas_component="kafka-exporter"}) or vector(0)
       labels:

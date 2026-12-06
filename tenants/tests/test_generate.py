@@ -99,6 +99,23 @@ class Generator(unittest.TestCase):
         path.write_text('{"tenant": "c", "sync": "%s"}' % other)
         self.assertEqual(yaml.safe_load(self.plan()[path]), {'tenant': 'c', 'sync': other})
 
+    def test_partitions_cannot_be_reduced(self):
+        files = self.plan()
+        committed = self.root / 'environments/sandbox/tenants/c/resources.yaml'
+        committed.parent.mkdir(parents=True, exist_ok=True)
+        committed.write_text(files[committed])
+
+        def fewer(doc):
+            doc['stream']['partitions'] = 2
+        with self.assertRaises(generate.Refused) as refused:
+            self.plan(fewer)
+        self.assertIn('cannot reduce', str(refused.exception))
+
+        def more(doc):
+            doc['stream']['partitions'] = 6
+        grown = list(yaml.safe_load_all(self.plan(more)[committed]))
+        self.assertEqual(grown[0]['spec']['partitions'], 6)
+
     def test_topic_follows_the_request_and_platform_settings(self):
         topic = self.docs()[0]
         self.assertEqual(topic['kind'], 'KafkaTopic')

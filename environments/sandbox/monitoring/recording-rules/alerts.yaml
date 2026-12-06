@@ -71,3 +71,12 @@ spec:
       annotations:
         summary: Kafka Exporter for kaas-dev is not scraped
         description: Consumer lag is not being measured.
+    - alert: KaasClientThrottled
+      expr: kaas:quota_throttle_ms > 0
+      for: 10m
+      labels:
+        severity: warning
+        kaas_service: kaas-dev
+      annotations:
+        summary: 'User {{ $labels.quota_user }} is throttled by its {{ $labels.quota_type }} quota'
+        description: 'A broker has delayed this user for 10 minutes (average {{ $value }} ms). The client is at its quota: expect slower sends or growing lag. Check for a misconfigured client first, then whether the quota is too small.'
