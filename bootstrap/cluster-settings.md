@@ -9,8 +9,8 @@ file free of these values.
 | Registry API address | `kaas-c5-registry-api.apps.ocp.rddgh.sandbox3088.opentlc.com` | `environments/sandbox/registry/application/resources.yaml`, `examples/orders-warehouse/deploy/config-tenant-a.json`, `deploy/job-tenant-a.yaml`, `main.go` (fixed in code), `tools/registry-tokens/issue-tokens.py`, `docs/architecture.md` |
 | Registry UI address | `kaas-c5-registry-ui.apps.ocp.rddgh.sandbox3088.opentlc.com` | `environments/sandbox/registry/application/resources.yaml` |
 | Identity provider issuer | `sso.apps.ocp.rddgh.sandbox3088.opentlc.com/realms/kaas-c5-poc` | `environments/sandbox/registry/application/resources.yaml`, `tools/registry-tokens/issue-tokens.py` |
-| Storage class | `gp3-csi` (the sandbox has no default class) | `environments/sandbox/kafka/resources.yaml`, `environments/sandbox/registry/postgres/resources.yaml` |
-| Git repository address | `https://github.com/gennady73/kaas-project.git` | `gitops/bootstrap/applications.yaml`, `appprojects.yaml`, `operator-applications.yaml`, `tenants-applicationset.yaml` |
+| Storage class | `gp3-csi` (the sandbox has no default class) | `environments/sandbox/kafka/resources.yaml`, `environments/sandbox/registry/postgres/resources.yaml`, `environments/sandbox/monitoring/platform/user-workload-monitoring-config.yaml` (bare cluster only) |
+| Git repository address | `https://github.com/gennady73/kaas-project.git` | `gitops/bootstrap/applications.yaml`, `appprojects.yaml`, `operator-applications.yaml`, `monitoring-platform-application.yaml`, `tenants-applicationset.yaml` |
 | Operator catalog source | `redhat-operators` | The three Subscriptions under `environments/sandbox/` |
 | Argo CD namespace | `openshift-gitops` | Every file under `gitops/bootstrap/` |
 | Load balancer addresses for the example | Two fixed IPs | A NetworkPolicy that exists only on the cluster |

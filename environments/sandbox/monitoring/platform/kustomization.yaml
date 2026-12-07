@@ -1,0 +1,9 @@
+# Platform owner settings for user workload monitoring. Synced first, before the broker metrics collection.
+# On a cluster prepared by a platform team these two ConfigMaps belong to that team: do not register this
+# Application there, and let the preflight confirm that user workload monitoring is on.
+# Order matters on a bare cluster: user-workload-monitoring-config first, then cluster-monitoring-config.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- user-workload-monitoring-config.yaml
+- cluster-monitoring-config.yaml
