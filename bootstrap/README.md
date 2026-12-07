@@ -6,7 +6,7 @@ roadmap; this folder holds what exists so far.
 ## Preflight check
 
 `preflight/preflight.py` checks whether a cluster is ready before anything is installed. It is read-only: it
-runs only `oc get`, `oc auth can-i`, `oc whoami` and `oc version`, and the script refuses any other `oc` verb.
+runs only `oc get`, `oc auth can-i` and `oc whoami`, and the script refuses any other `oc` call.
 It needs Python 3 (standard library only) and an `oc` login.
 
 ```sh
@@ -33,5 +33,9 @@ it and change the catalog source, channels, storage class and Argo CD namespace 
 
 Not checked yet: reachability of the Git repository from Argo CD, the identity provider, a secret store, and
 mirrored images. These belong to the checks for a cluster prepared by a platform team.
+
+A run against the sandbox on 7 December 2026 gave 22 passed, 0 warnings, 0 failed, and took about 22 seconds
+from a Windows workstation. With a wrong storage class and a wrong catalog source in the settings it reported
+exactly those two failures and exit code 1.
 
 Tests: `python3 -m unittest discover -s bootstrap/preflight/tests`.

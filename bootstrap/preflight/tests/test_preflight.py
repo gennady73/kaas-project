@@ -1,6 +1,9 @@
 import json
+import os
 import sys
+import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -22,8 +25,7 @@ class FakeOc:
         return 1, '', 'not found'
 
     def get_json(self, *args):
-        rc, out, _ = self.run('get', *args, '-o', 'json')
-        return json.loads(out) if rc == 0 else None
+        return preflight.parse_json(self.run('get', *args, '-o', 'json'))
 
 
 def j(obj):
@@ -82,8 +84,31 @@ class PreflightTest(unittest.TestCase):
         self.assertTrue(all(c[0] in ('get', 'auth', 'whoami') for c in oc.calls))
 
     def test_real_oc_wrapper_refuses_writes(self):
-        with self.assertRaises(ValueError):
-            preflight.Oc().run('apply', '-f', 'x.yaml')
+        for args in (('apply', '-f', 'x.yaml'), ('auth', 'reconcile', '-f', 'x.yaml'), ('delete', 'pod', 'x'),
+                     ('version',)):
+            with self.assertRaises(ValueError):
+                preflight.Oc().run(*args)
+
+    def test_real_oc_wrapper_decodes_utf8_on_any_platform(self):
+        with tempfile.TemporaryDirectory() as d:
+            fake = Path(d) / 'oc.py'
+            fake.write_text('import sys\nsys.stdout.buffer.write(b\'{"note": "caf\\xc3\\xa9 \\xe2\\x80\\x9d"}\')\n')
+            wrapper = Path(d) / ('oc.cmd' if os.name == 'nt' else 'oc')
+            if os.name == 'nt':
+                wrapper.write_text(f'@"{sys.executable}" "{fake}" %*\n')
+            else:
+                wrapper.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{fake}" "$@"\n')
+                wrapper.chmod(0o755)
+            env = dict(os.environ, PYTHONUTF8='0', LC_ALL='C', LANG='C')
+            with mock.patch.dict(os.environ, env):
+                got = preflight.Oc(str(wrapper)).get_json('configmap', 'x')
+            self.assertEqual(got, {'note': 'caf\u00e9 \u201d'})
+
+    def test_unreadable_json_is_reported_not_raised_as_a_crash(self):
+        a = healthy()
+        a['get clusterversion version -o json'] = 'Error from server'
+        with self.assertRaises(preflight.Unreadable):
+            preflight.run(FakeOc(a), SETTINGS)
 
     def test_not_logged_in_stops_early(self):
         a = healthy()

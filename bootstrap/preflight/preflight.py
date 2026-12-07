@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Read-only check that a cluster is ready for the KaaS bootstrap.
 
-It only runs `oc get`, `oc auth can-i`, `oc whoami` and `oc version`. It creates, changes and deletes nothing.
+It only runs `oc get`, `oc auth can-i` and `oc whoami`. It creates, changes and deletes nothing.
 Exit code 0 means no check failed; 1 means at least one failed; 2 means the check could not run.
 """
 import argparse
@@ -14,22 +14,38 @@ from pathlib import Path
 PASS, WARN, FAIL = 'PASS', 'WARN', 'FAIL'
 
 
+class Unreadable(Exception):
+    """oc answered with something that is not the JSON it was asked for."""
+
+
+def is_read_only(args):
+    return args[:1] in (('get',), ('whoami',)) or args[:2] == ('auth', 'can-i')
+
+
+def parse_json(answer):
+    rc, out, _ = answer
+    if rc != 0:
+        return None
+    try:
+        return json.loads(out)
+    except ValueError as e:
+        raise Unreadable(f'oc returned unreadable JSON: {e}') from None
+
+
 class Oc:
     def __init__(self, binary='oc'):
         self.binary = binary
 
     def run(self, *args):
         """Return (return code, stdout, stderr) of one read-only oc call."""
-        if args[0] not in ('get', 'auth', 'whoami', 'version'):
-            raise ValueError(f'preflight is read-only; refused: oc {args[0]}')
-        p = subprocess.run([self.binary, *args], capture_output=True, text=True)
-        return p.returncode, p.stdout.strip(), p.stderr.strip()
+        if not is_read_only(args):
+            raise ValueError(f'preflight is read-only; refused: oc {" ".join(args[:2])}')
+        # oc prints UTF-8. Decode it as such on every platform; the Windows default code page fails on it.
+        p = subprocess.run([self.binary, *args], capture_output=True, encoding='utf-8', errors='replace')
+        return p.returncode, (p.stdout or '').strip(), (p.stderr or '').strip()
 
     def get_json(self, *args):
-        rc, out, _ = self.run('get', *args, '-o', 'json')
-        if rc != 0:
-            return None
-        return json.loads(out)
+        return parse_json(self.run('get', *args, '-o', 'json'))
 
 
 def minor(version):
@@ -207,6 +223,9 @@ def main(argv=None):
         results = run(Oc(args.oc), settings)
     except FileNotFoundError:
         print(f'oc binary not found: {args.oc}', file=sys.stderr)
+        return 2
+    except Unreadable as e:
+        print(str(e), file=sys.stderr)
         return 2
     for level, label, detail in results:
         print(f'{level:4}  {label}: {detail}')
