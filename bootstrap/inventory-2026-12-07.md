@@ -37,7 +37,7 @@ repository (`environments/sandbox/operators/`, `gitops/bootstrap/namespaces.yaml
 |---|---|---|
 | Five platform Applications, the tenant ApplicationSet and their projects | Here | Yes |
 | Applications `kaas-demo-operator`, `kaas-c5-operator` and project `kaas-demo` | Here; the live objects were switched to this repository on 7 December | Yes |
-| Application and project `kaas-demo-monitoring-platform` | `kaas-demo`; it renders nothing | No |
+| Application and project `kaas-demo-monitoring-platform` | Here since the correction below; the live objects still read from `kaas-demo` until the file is applied. It manages the two user workload monitoring ConfigMaps. An earlier version of this line said it renders nothing, which was wrong | Yes on a bare cluster; owned by the platform team on a prepared cluster |
 | Access settings of the Argo CD instance and the group `kaas-sandbox-argocd-admins` | Cluster only | Yes, owned by the platform team on a prepared cluster |
 | Controller Roles for Kafka, the broker PodMonitor and the Registry | Here | Yes |
 | Controller Roles for alert rules and credential delivery | Here | Yes |
@@ -52,8 +52,8 @@ air-gapped network will need a read-only deploy token.
 | Keycloak instance, its Service and Route | `keycloak` | Cluster only | |
 | PostgreSQL for Keycloak (Deployment, Service, PVC) | `keycloak` | Cluster only | |
 | Realm import `kaas-c5-poc` | `keycloak` | `kaas-demo` | A realm import creates the realm once; later changes are not applied |
-| `cluster-monitoring-config` with user workload monitoring on | `openshift-monitoring` | Cluster only | Owned by the platform team on a prepared cluster |
-| `user-workload-monitoring-config` (24h retention, storage) | `openshift-user-workload-monitoring` | Cluster only | Same |
+| `cluster-monitoring-config` with user workload monitoring on | `openshift-monitoring` | Here, `environments/sandbox/monitoring/platform` | Owned by the platform team on a prepared cluster |
+| `user-workload-monitoring-config` (24h retention, storage) | `openshift-user-workload-monitoring` | Here, same folder | Same |
 | Alertmanager configuration | `openshift-monitoring` | Cluster default | No receiver is configured, so alerts notify nobody |
 
 ## Secrets that must be supplied from outside

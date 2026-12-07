@@ -7,6 +7,7 @@
 | `appprojects.yaml` | Six AppProjects. Each one limits its apps to this repo, one or two namespaces, and a short list of resource kinds. |
 | `applications.yaml` | Five platform Applications, each pinned to a reviewed commit of this repo. Manual sync only: no automated policy, no prune. |
 | `operator-applications.yaml` | Two Applications for the operator installs under `environments/sandbox/operators/`: streams for Apache Kafka and Apicurio Registry. Both operators are pinned to a version and need a manual InstallPlan approval. |
+| `monitoring-platform-application.yaml` | One Application for the user workload monitoring settings under `environments/sandbox/monitoring/platform`. Bare cluster or sandbox only. |
 | `namespaces.yaml` | The namespaces `kafka-operator`, `kaas-kafka` and `kaas-c5-registry` with their labels. |
 | `controller-access.yaml` | Roles and RoleBindings that let the Argo CD application controller manage Kafka resources and the broker PodMonitor in `kaas-kafka`, and the Registry's objects in `kaas-c5-registry`. No delete. |
 | `tenant-delivery-access.yaml` | A Role and RoleBinding in `kaas-demo` that let the Argo CD application controller create and update the credential delivery objects (ServiceAccount, SecretStore, ExternalSecret). No delete. |
@@ -22,7 +23,9 @@
 | `kaas-dashboard-recordings` | `kaas-dashboard-recordings` | `environments/sandbox/monitoring/recording-rules` |
 | `kaas-sbx-tenants-<x>` (from the ApplicationSet) | `kaas-sbx-tenants` | `environments/sandbox/tenants/<x>` |
 
-The operator installs are defined in `operator-applications.yaml`. Since 7 December 2026 both operator Applications on the sandbox read from this repository, and no project here allows the older `gennady73/kaas-demo` repository any more. One empty Application on the sandbox, `kaas-demo-monitoring-platform`, still reads from there; it and its project are not defined here and can be removed.
+The operator installs are defined in `operator-applications.yaml`. Since 7 December 2026 both operator Applications on the sandbox read from this repository, and no project here allows the older `gennady73/kaas-demo` repository any more.
+
+`monitoring-platform-application.yaml` defines `kaas-demo-monitoring-platform`. It manages the two ConfigMaps under `environments/sandbox/monitoring/platform` that switch user workload monitoring on and set its retention and storage. The broker metrics, the recording rules and the alerts all depend on it. It is for a bare cluster or the sandbox; on a cluster prepared by a platform team those ConfigMaps belong to that team and this file is not applied. Never delete this Application with cascade, because that would switch user workload monitoring off. An earlier version of this page called it empty, which was wrong: the files it reads in `gennady73/kaas-demo` end in `.disabled` but are listed in the kustomization and do render. Until this file is applied on the sandbox, the live Application and its project still read from `gennady73/kaas-demo`.
 
 The sandbox shows a newer streams operator version (3.2.2-9) waiting for approval. The pin stays at 3.2.1-10; do not approve the newer InstallPlan as part of a sync.
 

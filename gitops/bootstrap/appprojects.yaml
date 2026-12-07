@@ -79,6 +79,26 @@ spec:
     - group: "kafka.strimzi.io"
       kind: KafkaTopic
 ---
+# Bare cluster or sandbox only. On a cluster prepared by a platform team, that team owns these ConfigMaps.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: kaas-demo-monitoring-platform
+  namespace: openshift-gitops
+spec:
+  description: Platform owner settings for user workload monitoring only; manual sync
+  sourceRepos:
+    - https://github.com/gennady73/kaas-project.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: openshift-monitoring
+    - server: https://kubernetes.default.svc
+      namespace: openshift-user-workload-monitoring
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - group: ""
+      kind: ConfigMap
+---
 apiVersion: argoproj.io/v1alpha1
 kind: AppProject
 metadata:
