@@ -1,4 +1,6 @@
-# External Secrets Operator for Red Hat OpenShift. Not applied to the sandbox yet: see ../README.md.
+# External Secrets Operator for Red Hat OpenShift: see ../README.md.
+# Pinned to 1.3.0 with manual approval: approve the InstallPlan by hand after checking that it lists only this
+# version. The sandbox was installed with automatic approval; applying this file switches it to manual.
 ---
 apiVersion: v1
 kind: Namespace
@@ -23,4 +25,5 @@ spec:
   name: openshift-external-secrets-operator
   source: redhat-operators
   sourceNamespace: openshift-marketplace
-  installPlanApproval: Automatic
+  installPlanApproval: Manual
+  startingCSV: openshift-external-secrets-operator.v1.3.0
