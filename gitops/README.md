@@ -4,8 +4,11 @@
 
 | File | What it defines |
 |---|---|
-| `appprojects.yaml` | Five AppProjects. Each one limits its apps to this repo, one or two namespaces, and a short list of resource kinds. |
+| `appprojects.yaml` | Six AppProjects. Each one limits its apps to this repo, one or two namespaces, and a short list of resource kinds. |
 | `applications.yaml` | Five platform Applications, each pinned to a reviewed commit of this repo. Manual sync only: no automated policy, no prune. |
+| `operator-applications.yaml` | Two Applications for the operator installs under `environments/sandbox/operators/`: streams for Apache Kafka and Apicurio Registry. Both operators are pinned to a version and need a manual InstallPlan approval. |
+| `namespaces.yaml` | The namespaces `kafka-operator`, `kaas-kafka` and `kaas-c5-registry` with their labels. |
+| `controller-access.yaml` | Roles and RoleBindings that let the Argo CD application controller manage Kafka resources and the broker PodMonitor in `kaas-kafka`, and the Registry's objects in `kaas-c5-registry`. No delete. |
 | `tenant-delivery-access.yaml` | A Role and RoleBinding in `kaas-demo` that let the Argo CD application controller create and update the credential delivery objects (ServiceAccount, SecretStore, ExternalSecret). No delete. |
 | `recording-rules-access.yaml` | Roles and RoleBindings in `kaas-kafka` and `kaas-demo` that let the Argo CD application controller create PrometheusRules and update the named ones. Add a name when `kaas-dashboard-recordings` gains a PrometheusRule. |
 | `tenants-applicationset.yaml` | One ApplicationSet that creates an Application for every tenant folder. See [Tenant applications](#tenant-applications). |
@@ -19,7 +22,9 @@
 | `kaas-dashboard-recordings` | `kaas-dashboard-recordings` | `environments/sandbox/monitoring/recording-rules` |
 | `kaas-sbx-tenants-<x>` (from the ApplicationSet) | `kaas-sbx-tenants` | `environments/sandbox/tenants/<x>` |
 
-The Strimzi and Apicurio operator installs are not here yet. `kaas-demo-operator`, `kaas-c5-operator` and `kaas-demo-monitoring-platform` still read from `gennady73/kaas-demo`. That is why the `kaas-c5-registry` project also allows `kaas-demo.git`.
+The operator installs are defined in `operator-applications.yaml`. On the sandbox, `kaas-demo-operator` and `kaas-c5-operator` still read from `gennady73/kaas-demo` until that file is applied, and `kaas-demo-monitoring-platform` (an empty application) reads from there too. That is why the `kaas-demo` and `kaas-c5-registry` projects also allow `kaas-demo.git`. Remove that entry once the switch is done.
+
+The sandbox shows a newer streams operator version (3.2.2-9) waiting for approval. The pin stays at 3.2.1-10; do not approve the newer InstallPlan as part of a sync.
 
 ## Apply (Platform owner)
 

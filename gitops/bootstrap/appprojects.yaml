@@ -3,6 +3,28 @@
 apiVersion: argoproj.io/v1alpha1
 kind: AppProject
 metadata:
+  name: kaas-demo
+  namespace: openshift-gitops
+spec:
+  description: Kafka operator installation; manually synchronized
+  sourceRepos:
+    - https://github.com/gennady73/kaas-demo.git
+    - https://github.com/gennady73/kaas-project.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: kafka-operator
+    - server: https://kubernetes.default.svc
+      namespace: kaas-kafka
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - group: "operators.coreos.com"
+      kind: OperatorGroup
+    - group: "operators.coreos.com"
+      kind: Subscription
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
   name: kaas-c5-registry
   namespace: openshift-gitops
 spec:
