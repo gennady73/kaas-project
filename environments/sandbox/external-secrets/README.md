@@ -14,7 +14,7 @@ every hour, so a rotated password or a renewed CA arrives without anyone handlin
 
 | Folder | Content | Apply order |
 | --- | --- | --- |
-| `operator/` | Namespace, OperatorGroup and Subscription (`redhat-operators`, channel `stable-v1`) | 1 |
+| `operator/` | Namespace, OperatorGroup and Subscription (`redhat-operators`, channel `stable-v1`, pinned to 1.3.0 with manual InstallPlan approval) | 1 |
 | `config/` | `ExternalSecretsConfig` named `cluster`, which makes the operator deploy External Secrets | 2, after the operator is ready |
 | `../tenants/<x>/delivery/` | Per tenant: reader account, Role, SecretStore and two ExternalSecrets | 3, by the tenant's Argo CD Application |
 
