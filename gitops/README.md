@@ -7,6 +7,7 @@
 | `appprojects.yaml` | Seven AppProjects. Each one limits its apps to this repo, one or two namespaces, and a short list of resource kinds. |
 | `applications.yaml` | Five platform Applications, each pinned to a reviewed commit of this repo. Manual sync only: no automated policy, no prune. |
 | `tenant-delivery-access.yaml` | A Role and RoleBinding in `kaas-demo` that let the Argo CD application controller create and update the credential delivery objects (ServiceAccount, SecretStore, ExternalSecret). No delete. |
+| `recording-rules-access.yaml` | Roles and RoleBindings in `kaas-kafka` and `kaas-demo` that let the Argo CD application controller create PrometheusRules and update the named ones. Add a name when `kaas-dashboard-recordings` gains a PrometheusRule. |
 | `tenants-applicationset.yaml` | One ApplicationSet that creates an Application for every tenant folder. See [Tenant applications](#tenant-applications). |
 
 | Application | Project | Path |
