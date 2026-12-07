@@ -22,7 +22,7 @@
 | `kaas-dashboard-recordings` | `kaas-dashboard-recordings` | `environments/sandbox/monitoring/recording-rules` |
 | `kaas-sbx-tenants-<x>` (from the ApplicationSet) | `kaas-sbx-tenants` | `environments/sandbox/tenants/<x>` |
 
-The operator installs are defined in `operator-applications.yaml`. On the sandbox, `kaas-demo-operator` and `kaas-c5-operator` still read from `gennady73/kaas-demo` until that file is applied, and `kaas-demo-monitoring-platform` (an empty application) reads from there too. That is why the `kaas-demo` and `kaas-c5-registry` projects also allow `kaas-demo.git`. Remove that entry once the switch is done.
+The operator installs are defined in `operator-applications.yaml`. Since 7 December 2026 both operator Applications on the sandbox read from this repository, and no project here allows the older `gennady73/kaas-demo` repository any more. One empty Application on the sandbox, `kaas-demo-monitoring-platform`, still reads from there; it and its project are not defined here and can be removed.
 
 The sandbox shows a newer streams operator version (3.2.2-9) waiting for approval. The pin stays at 3.2.1-10; do not approve the newer InstallPlan as part of a sync.
 
