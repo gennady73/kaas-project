@@ -3,6 +3,16 @@
 Tools and settings for installing the platform on a cluster. The goal and the open gaps are described in the
 roadmap; this folder holds what exists so far.
 
+## Contents
+
+| File | What it is |
+|---|---|
+| [preflight/](preflight/) | Read-only check that a cluster is ready, described below |
+| [platform-request.md](platform-request.md) | What the platform needs from a platform team on a prepared cluster |
+| [cluster-settings.md](cluster-settings.md) | The values that differ per cluster and where they are hard-coded today |
+| [mirror/v0.1.0-alpha.4.md](mirror/v0.1.0-alpha.4.md) | Operator packages and image digests to mirror for this release |
+| [inventory-2026-12-07.md](inventory-2026-12-07.md) | What the sandbox depends on that this repository does not define yet |
+
 ## Preflight check
 
 `preflight/preflight.py` checks whether a cluster is ready before anything is installed. It is read-only: it
