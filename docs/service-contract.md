@@ -24,7 +24,7 @@ Contacts, support hours and a backup responder are not assigned yet. Fill them i
 | Durability | RF 3, minimum in-sync replicas 2. Writes continue with one broker down. Producers must use `acks=all`. |
 | Retention | 6 hours, delete policy. Not an archive. |
 | Size limits | 3 MiB per record on the broker. The client's own limits also apply. |
-| Rate limits | Quotas per user, e.g. producer 64 KiB/s and consumer 256 KiB/s for tenant A |
+| Rate limits | Quotas per user, e.g. producer 64 KiB/s and consumer 256 KiB/s for tenant A. Kafka enforces a quota on each broker separately, so with three brokers a client can briefly move up to three times its quota. Quotas protect the cluster; they are not a guarantee or a billing measure. |
 | Access | TLS with SCRAM per user, literal topic and group ACLs, Registry roles through Keycloak |
 | Changes | Pull request, review, then Argo sync: automatic for a tenant in `auto` mode, manual for a tenant in `manual` mode and for the platform itself. No automatic topic creation. A new or changed topic request merges only after the request check approves it. |
 
@@ -37,6 +37,8 @@ Contacts, support hours and a backup responder are not assigned yet. Fill them i
 
 ## Limits and gaps
 
+- **Encryption at rest:** Kafka does not encrypt stored data. It depends on the storage class under the brokers, which is not verified for the sandbox. Sensitive fields need encryption in the client.
+- **Partitions:** a topic's partition count can never be reduced, and an increase changes which partition a key goes to, so ordering by key is not kept across the change.
 - **Manual:** starting the request check for a request from a fork, Argo sync for the platform applications and for tenants in `manual` mode (tenant B), the forced refresh of a delivered Secret after a password rotation, Registry tokens (5 minutes, no refresh).
 - **Missing:**
   - alert delivery (alert rules exist, including consumer lag; no notification route sends them anywhere)

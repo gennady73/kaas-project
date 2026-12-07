@@ -261,6 +261,13 @@ def tenant_list(text, tenant):
     return KUSTOMIZATION + ''.join(f'- {n}\n' for n in sorted(names))
 
 
+def committed_partitions(text, topic):
+    """Partitions of this topic in an already generated resources.yaml, or None if it is not there."""
+    match = re.search(r'kind: KafkaTopic\nmetadata:\n  name: ' + re.escape(topic) + r'\n.*?\n  partitions: (\d+)\n',
+                      text, re.S)
+    return int(match.group(1)) if match else None
+
+
 def tenant_file(path, tenant, default_sync):
     """tenant.json for the Argo CD ApplicationSet. A sync mode already chosen for the tenant is kept."""
     sync = default_sync
@@ -285,6 +292,15 @@ def plan(request_path, root=ROOT):
         raise Refused(f'the request is in folder "{folder}" but names tenant "{tenant}"')
     base = root / 'environments' / defaults['environment'] / 'tenants'
     listing = base / 'kustomization.yaml'
+    committed = base / tenant / 'resources.yaml'
+    if committed.exists():
+        before = committed_partitions(committed.read_text(), req['topic'])
+        if before is not None and req['partitions'] < before:
+            raise Refused(f"{req['topic']} has {before} partitions; Kafka cannot reduce that to {req['partitions']}")
+        if before is not None and req['partitions'] > before:
+            print(f"WARNING: {req['topic']} grows from {before} to {req['partitions']} partitions. "
+                  'Keys move to other partitions, so ordering by key is not kept across the change.',
+                  file=sys.stderr)
     current = listing.read_text() if listing.exists() else ''
     return {
         base / tenant / 'resources.yaml': resources,
