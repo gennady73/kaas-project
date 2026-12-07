@@ -4,7 +4,7 @@
 
 | File | What it defines |
 |---|---|
-| `appprojects.yaml` | Seven AppProjects. Each one limits its apps to this repo, one or two namespaces, and a short list of resource kinds. |
+| `appprojects.yaml` | Five AppProjects. Each one limits its apps to this repo, one or two namespaces, and a short list of resource kinds. |
 | `applications.yaml` | Five platform Applications, each pinned to a reviewed commit of this repo. Manual sync only: no automated policy, no prune. |
 | `tenant-delivery-access.yaml` | A Role and RoleBinding in `kaas-demo` that let the Argo CD application controller create and update the credential delivery objects (ServiceAccount, SecretStore, ExternalSecret). No delete. |
 | `recording-rules-access.yaml` | Roles and RoleBindings in `kaas-kafka` and `kaas-demo` that let the Argo CD application controller create PrometheusRules and update the named ones. Add a name when `kaas-dashboard-recordings` gains a PrometheusRule. |
@@ -111,8 +111,8 @@ not as a condition on the Application. A manual Sync during a freeze was not exe
 
 `oc apply -f gitops/bootstrap/appprojects.yaml`, then `oc apply -f gitops/bootstrap/tenants-applicationset.yaml`.
 The ApplicationSet adopted `kaas-sbx-tenants-a` and `-b` by name: project `kaas-sbx-tenants`, revision `main`,
-both Synced and Healthy. The old projects `kaas-sbx-tenants-a` and `-b` are unused and can be removed from
-`appprojects.yaml` and the cluster.
+both Synced and Healthy. The old projects `kaas-sbx-tenants-a` and `-b` were unused and were removed from
+`appprojects.yaml` and the cluster on 7 December.
 
 The ApplicationSet has `preserveResourcesOnDeletion: true`: deleting it, or a `tenant.json`, removes only the
 Argo CD Application and leaves the tenant's topics and users on the cluster.
