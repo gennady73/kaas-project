@@ -1,0 +1,28 @@
+{
+  "min_openshift": "4.21",
+  "tested_openshift": ["4.21"],
+  "catalog_namespace": "openshift-marketplace",
+  "catalog_packages": [
+    {"name": "amq-streams", "source": "redhat-operators", "channel": "amq-streams-3.2.x"},
+    {"name": "apicurio-registry-3", "source": "redhat-operators", "channel": "3.x"},
+    {"name": "openshift-external-secrets-operator", "source": "redhat-operators", "channel": "stable-v1"},
+    {"name": "rhbk-operator", "source": "redhat-operators", "channel": "stable-v26.4", "required": false}
+  ],
+  "storage_class": "gp3-csi",
+  "user_workload_monitoring": true,
+  "argocd": {"namespace": "openshift-gitops"},
+  "expected_crds": [
+    {"name": "keycloaks.k8s.keycloak.org", "note": "Keycloak operator present",
+     "if_missing": "no Keycloak operator on this cluster; the Registry then needs an external identity provider"}
+  ],
+  "namespaces": ["kafka-operator", "kaas-kafka", "kaas-c5-registry", "kaas-demo", "external-secrets-operator"],
+  "permissions": [
+    {"verb": "create", "resource": "namespaces"},
+    {"verb": "create", "resource": "subscriptions.operators.coreos.com", "namespace": "kafka-operator"},
+    {"verb": "create", "resource": "subscriptions.operators.coreos.com", "namespace": "kaas-c5-registry"},
+    {"verb": "create", "resource": "applications.argoproj.io", "namespace": "openshift-gitops"},
+    {"verb": "create", "resource": "appprojects.argoproj.io", "namespace": "openshift-gitops"},
+    {"verb": "create", "resource": "roles.rbac.authorization.k8s.io", "namespace": "kaas-kafka"},
+    {"verb": "create", "resource": "prometheusrules.monitoring.coreos.com", "namespace": "kaas-kafka"}
+  ]
+}
