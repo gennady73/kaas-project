@@ -38,8 +38,8 @@ Platform publishes approved schema versions with the Registry writer account.
 | Security | `SASL_SSL`, `SCRAM-SHA-512`, keep certificate and hostname checks on |
 | Topic / group | `kaas-sbx-a-events` / `kaas-sbx-a-events-group` |
 | Producer / consumer user | `kaas-sbx-a-producer` / `kaas-sbx-a-consumer` |
-| Passwords | Secrets with those names in `kaas-demo`, key `password`. Mount them, never copy them. |
-| Kafka CA | ConfigMap `kaas-r2-cluster-ca`, key `ca.crt` |
+| Passwords | Delivered Secrets `kaas-sbx-a-producer-kafka` and `kaas-sbx-a-consumer-kafka` in `kaas-demo`, key `password`. The platform keeps them current after a rotation. Mount them, never copy them. |
+| Kafka CA | Key `ca.crt` in the same delivered Secrets |
 | Registry | API URL in [architecture](architecture.md). CA in ConfigMap `kaas-orders-warehouse-registry-ca`. Reader tokens are in Secrets `kaas-orders-warehouse-{orders,warehouse}-registry-token` and last 5 minutes. |
 | Limits | Producer 64 KiB/s, consumer 256 KiB/s, 3 MiB maximum record size, 6-hour retention, 1 partition |
 
