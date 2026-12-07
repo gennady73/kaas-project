@@ -1,0 +1,25 @@
+# Namespaces of the platform, with the labels they carry on the sandbox.
+# Apply with: oc apply -f gitops/bootstrap/namespaces.yaml
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kafka-operator
+  labels:
+    app.kubernetes.io/part-of: kaas-demo
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kaas-kafka
+  labels:
+    app.kubernetes.io/part-of: kaas-demo
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kaas-c5-registry
+  labels:
+    kaas.c5/scope: registry
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false

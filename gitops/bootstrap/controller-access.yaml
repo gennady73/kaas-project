@@ -1,0 +1,98 @@
+# Lets the Argo CD application controller manage the platform's objects in the Kafka and Registry namespaces.
+# Apply with: oc apply -f gitops/bootstrap/controller-access.yaml
+# No delete anywhere: the platform Applications are synced without prune.
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: kaas-kafka-gitops
+  namespace: kaas-kafka
+rules:
+  - apiGroups: ["kafka.strimzi.io"]
+    resources: ["kafkas", "kafkanodepools", "kafkatopics", "kafkausers"]
+    verbs: ["get", "list", "watch", "create", "update", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: kaas-kafka-gitops
+  namespace: kaas-kafka
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: kaas-kafka-gitops
+subjects:
+  - kind: ServiceAccount
+    name: openshift-gitops-argocd-application-controller
+    namespace: openshift-gitops
+---
+# Create is allowed for any name; update and patch only for the broker metrics PodMonitor.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: kaas-r3-broker-monitor-writer
+  namespace: kaas-kafka
+rules:
+  - apiGroups: ["monitoring.coreos.com"]
+    resources: ["podmonitors"]
+    verbs: ["create"]
+  - apiGroups: ["monitoring.coreos.com"]
+    resources: ["podmonitors"]
+    resourceNames: ["kaas-dev-broker-metrics"]
+    verbs: ["update", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: kaas-r3-broker-monitor-writer
+  namespace: kaas-kafka
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: kaas-r3-broker-monitor-writer
+subjects:
+  - kind: ServiceAccount
+    name: openshift-gitops-argocd-application-controller
+    namespace: openshift-gitops
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: kaas-c5-registry-gitops
+  namespace: kaas-c5-registry
+rules:
+  - apiGroups: [""]
+    resources: ["configmaps", "persistentvolumeclaims", "serviceaccounts", "services"]
+    verbs: ["get", "list", "watch", "create", "update", "patch"]
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["get", "list", "watch", "create", "update", "patch"]
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["networkpolicies"]
+    verbs: ["get", "list", "watch", "create", "update", "patch"]
+  - apiGroups: ["route.openshift.io"]
+    resources: ["routes"]
+    verbs: ["get", "list", "watch", "create", "update", "patch"]
+  - apiGroups: ["route.openshift.io"]
+    resources: ["routes/custom-host"]
+    verbs: ["create"]
+  - apiGroups: ["registry.apicur.io"]
+    resources: ["apicurioregistries3"]
+    verbs: ["get", "list", "watch", "create", "update", "patch"]
+  - apiGroups: ["operators.coreos.com"]
+    resources: ["operatorgroups", "subscriptions"]
+    verbs: ["get", "list", "watch", "create", "update", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: kaas-c5-registry-gitops
+  namespace: kaas-c5-registry
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: kaas-c5-registry-gitops
+subjects:
+  - kind: ServiceAccount
+    name: openshift-gitops-argocd-application-controller
+    namespace: openshift-gitops

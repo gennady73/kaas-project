@@ -1,0 +1,26 @@
+# Red Hat streams for Apache Kafka operator. It watches only the kaas-kafka namespace.
+# Manual approval: approve the InstallPlan by hand after checking that it lists only the pinned CSV.
+# Never approve a newer channel head just to finish the install.
+# The kafka-operator namespace comes from gitops/bootstrap/namespaces.yaml.
+---
+apiVersion: operators.coreos.com/v1
+kind: OperatorGroup
+metadata:
+  name: kaas-kafka
+  namespace: kafka-operator
+spec:
+  targetNamespaces:
+  - kaas-kafka
+---
+apiVersion: operators.coreos.com/v1alpha1
+kind: Subscription
+metadata:
+  name: amq-streams
+  namespace: kafka-operator
+spec:
+  channel: amq-streams-3.2.x
+  installPlanApproval: Manual
+  name: amq-streams
+  source: redhat-operators
+  sourceNamespace: openshift-marketplace
+  startingCSV: amqstreams.v3.2.1-10
