@@ -8,7 +8,6 @@ metadata:
 spec:
   description: Kafka operator installation; manually synchronized
   sourceRepos:
-    - https://github.com/gennady73/kaas-demo.git
     - https://github.com/gennady73/kaas-project.git
   destinations:
     - server: https://kubernetes.default.svc
@@ -30,7 +29,6 @@ metadata:
 spec:
   description: Schema registry and its PostgreSQL; manual sync, no automatic pruning
   sourceRepos:
-    - https://github.com/gennady73/kaas-demo.git
     - https://github.com/gennady73/kaas-project.git
   destinations:
     - server: https://kubernetes.default.svc

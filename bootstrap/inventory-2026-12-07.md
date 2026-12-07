@@ -14,9 +14,9 @@ repository (`environments/sandbox/operators/`, `gitops/bootstrap/namespaces.yaml
 
 | Operator | Version on the sandbox | Approval | Defined | Needed |
 |---|---|---|---|---|
-| streams for Apache Kafka | 3.2.1-10 | Manual | Here. The live Application still reads `kaas-demo` until `operator-applications.yaml` is applied | Yes |
+| streams for Apache Kafka | 3.2.1-10 | Manual | Here. The live Application reads this repository since 7 December | Yes |
 | Apicurio Registry 3 | 3.3.4-r1 | Manual | Here, same remark | Yes |
-| External Secrets | 1.3.0 | Automatic | Here | Yes |
+| External Secrets | 1.3.0 | Automatic on the sandbox; Manual in git since 7 December, not applied yet | Here | Yes |
 | Keycloak (RHBK) | 26.4.18 | Automatic | Cluster only | Yes for Registry login, unless the cluster provides an identity provider |
 | OpenShift GitOps | 1.22.3 | Manual | Cluster only | Yes, expected from the platform team |
 | Request check runner (two Helm releases) | | | Values here, installed by hand | Optional |
@@ -36,7 +36,7 @@ repository (`environments/sandbox/operators/`, `gitops/bootstrap/namespaces.yaml
 | Object | Defined | Needed |
 |---|---|---|
 | Five platform Applications, the tenant ApplicationSet and their projects | Here | Yes |
-| Applications `kaas-demo-operator`, `kaas-c5-operator` and project `kaas-demo` | Here; the live objects still point at `kaas-demo` | Yes |
+| Applications `kaas-demo-operator`, `kaas-c5-operator` and project `kaas-demo` | Here; the live objects were switched to this repository on 7 December | Yes |
 | Application and project `kaas-demo-monitoring-platform` | `kaas-demo`; it renders nothing | No |
 | Access settings of the Argo CD instance and the group `kaas-sandbox-argocd-admins` | Cluster only | Yes, owned by the platform team on a prepared cluster |
 | Controller Roles for Kafka, the broker PodMonitor and the Registry | Here | Yes |
