@@ -34,6 +34,7 @@ Contacts, support hours and a backup responder are not assigned yet. Fill them i
 - Store your result durably *before* committing the offset, and make reprocessing safe.
 - Keep your lag well inside 6 hours, including any outage and catch-up time.
 - Stay within your quotas, and ask before increasing size or rate.
+- Expect to be slowed down, not refused, when you exceed a quota: the broker delays your client so that its rate equals the quota. A producer that keeps sending faster than its quota builds a backlog, and records that wait longer than the producer's `delivery.timeout.ms` (2 minutes by default) fail with a timeout. In a sandbox test at about 8 times the quota, 535 records failed this way; at 1.6 times the quota with a 10-minute delivery timeout, none did. Limit your send rate or handle these send errors.
 
 ## Limits and gaps
 

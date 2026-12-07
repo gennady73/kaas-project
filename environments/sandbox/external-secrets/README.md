@@ -54,9 +54,17 @@ Operator 1.3.0 from `redhat-operators`, channel `stable-v1`.
 | Isolation between tenants | Each reader account is refused for the other tenant's Secrets and for listing |
 | Rotation of tenant A's producer password | New password issued within a second; after a forced refresh the delivered Secret matched it; a client using only the delivered Secret produced 5 records with `acks=all` |
 
-Not verified yet: the automatic hourly pickup of a rotated password (the refresh was forced), the store's
-behaviour while a source Secret is missing for longer than a moment, and the consumer group permission with a
-delivered Secret.
+### Automatic pickup, consumer group and the Orders example (7 December 2026)
+
+| Check | Result |
+| --- | --- |
+| Automatic pickup after rotating tenant B's consumer password, with no forced refresh | The delivered Secret took the new password at the next hourly refresh, 28 min 50 s after the rotation. The ExternalSecret stayed `SecretSynced` throughout. A client using only the delivered Secret then logged in and read its group |
+| Access during that wait | A client using the delivered Secret cannot log in between the rotation and the refresh. The worst case is about one hour, which is why the procedure below forces the refresh |
+| Consumer group permission with a delivered Secret | Tenant A's consumer reset the offsets of its own group using only `kaas-sbx-a-consumer-kafka` |
+| Orders and Warehouse example with delivered Secrets | Completed: schema resolved, 4 events produced, consumed, stored and committed, no authentication or TLS error |
+
+Not verified yet: the store's behaviour while a source Secret is missing for longer than a moment (the User
+Operator recreates it within a second).
 
 ## Rotating a password
 
@@ -66,8 +74,9 @@ delivered Secret.
    `oc annotate externalsecret kaas-sbx-a-producer-kafka -n kaas-demo force-sync=$(date +%s) --overwrite`
 3. Restart clients that read the password only at start.
 
-A hand-copied Secret is not updated by this. After the rotation test, the old hand-copied `kaas-sbx-a-producer`
-in `kaas-demo` holds a password that no longer works; clients must mount `kaas-sbx-a-producer-kafka`.
+A hand-copied Secret is not updated by this. After the rotation tests, the old hand-copied `kaas-sbx-a-producer`
+and `kaas-sbx-b-consumer` in `kaas-demo` hold passwords that no longer work; clients must mount the delivered
+`<user>-kafka` Secrets.
 
 ## New tenants
 
@@ -76,5 +85,5 @@ and lists the folder in the tenant's kustomization, so the tenant's Argo CD Appl
 namespace, bootstrap address and CA Secret name come from `tenants/defaults.json`. Argo CD's access to the
 delivery kinds in `kaas-demo` comes from `gitops/bootstrap/tenant-delivery-access.yaml`.
 
-The delivered Secrets use new names (`<user>-kafka`). The hand-copied Secrets that the example applications mount
-today are left untouched, and the one for tenant A's producer is stale since the rotation test.
+The delivered Secrets use new names (`<user>-kafka`). The Orders and Warehouse example mounts them. The older
+hand-copied Secrets in `kaas-demo` are left untouched; two of them are stale since the rotation tests.

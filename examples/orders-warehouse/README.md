@@ -33,6 +33,15 @@ It refuses to start unless the consumer group is empty and fully caught up, and 
 5. **Operations:** confirm the Job Completed with `KAAS_CLIENT_EXIT 0`, committed = start + 4, and lag 0. Copy the evidence from the log into `result/<RUN_ID>/`.
 6. **Platform:** suspend the Job again. The tokens expire on their own.
 
+**Known limit of the sandbox setup.** The example reaches the Registry through its public route, and the
+NetworkPolicy `kaas-orders-warehouse-route` in `kaas-demo` (created by hand, not in this repository) allows that
+only to two fixed load balancer addresses. Those addresses can change when the sandbox restarts; the client then
+stops with `STOP registry_transport` before it connects to Kafka. On 7 December 2026 the addresses were updated
+by hand and the run passed with the delivered Kafka Secrets. A lasting fix has the client call the Registry's
+Service inside the cluster over TLS, which needs a change to the fixed Registry address in `main.go`, a rebuilt
+image, and both NetworkPolicies in this repository. If the group has fallen behind because other clients wrote
+to the topic, reset it to the latest offset with the tenant consumer's own credentials before step 1.
+
 ## The reference run
 
 `result/<RUN_ID>/` keeps the output of a passing run: `journey.jsonl` (each stage: schema resolved, sent, acknowledged, stored, committed), one receipt per event, and `SHA256SUMS` over those files. It is kept in Git because it shows what a correct run looks like, step by step, and it is used three ways:
