@@ -1,0 +1,43 @@
+# Argo CD Applications for the two operator installs. Manual sync only: no automated policy, no prune.
+# Apply with: oc apply -f gitops/bootstrap/operator-applications.yaml, then sync by hand.
+# Both operators use manual InstallPlan approval, so a sync never upgrades an operator by itself.
+# On the sandbox these two Applications already exist and read from gennady73/kaas-demo. Applying this file
+# switches their source to this repository. The manifests are the same, so the sync should change nothing.
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kaas-demo-operator
+  namespace: openshift-gitops
+  labels:
+    app.kubernetes.io/part-of: kaas-demo
+spec:
+  project: kaas-demo
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kafka-operator
+  source:
+    repoURL: https://github.com/gennady73/kaas-project.git
+    targetRevision: e2001a8cf8649ec3050ed3ad1f1a99b9eeb217ad
+    path: environments/sandbox/operators/streams
+  syncPolicy:
+    syncOptions:
+      - FailOnSharedResource=true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kaas-c5-operator
+  namespace: openshift-gitops
+spec:
+  project: kaas-c5-registry
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kaas-c5-registry
+  source:
+    repoURL: https://github.com/gennady73/kaas-project.git
+    targetRevision: e2001a8cf8649ec3050ed3ad1f1a99b9eeb217ad
+    path: environments/sandbox/operators/apicurio-registry
+  syncPolicy:
+    syncOptions:
+      - FailOnSharedResource=true
