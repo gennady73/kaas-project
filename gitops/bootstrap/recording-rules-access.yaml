@@ -1,0 +1,61 @@
+# Lets the Argo CD application controller manage the platform's PrometheusRules.
+# Apply with: oc apply -f gitops/bootstrap/recording-rules-access.yaml
+# Create is allowed for any name; update and patch only for the named rules.
+# Add a name here when the kaas-dashboard-recordings Application gains a PrometheusRule.
+# No delete: the Application is synced without prune.
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: kaas-dashboard-recordings-writer
+  namespace: kaas-kafka
+rules:
+  - apiGroups: ["monitoring.coreos.com"]
+    resources: ["prometheusrules"]
+    verbs: ["create"]
+  - apiGroups: ["monitoring.coreos.com"]
+    resources: ["prometheusrules"]
+    resourceNames: ["kaas-dashboard-broker", "kaas-alerts", "kaas-consumer-lag"]
+    verbs: ["update", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: kaas-dashboard-recordings-writer
+  namespace: kaas-kafka
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: kaas-dashboard-recordings-writer
+subjects:
+  - kind: ServiceAccount
+    name: openshift-gitops-argocd-application-controller
+    namespace: openshift-gitops
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: kaas-dashboard-recordings-writer
+  namespace: kaas-demo
+rules:
+  - apiGroups: ["monitoring.coreos.com"]
+    resources: ["prometheusrules"]
+    verbs: ["create"]
+  - apiGroups: ["monitoring.coreos.com"]
+    resources: ["prometheusrules"]
+    resourceNames: ["kaas-dashboard-evidence-platform"]
+    verbs: ["update", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: kaas-dashboard-recordings-writer
+  namespace: kaas-demo
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: kaas-dashboard-recordings-writer
+subjects:
+  - kind: ServiceAccount
+    name: openshift-gitops-argocd-application-controller
+    namespace: openshift-gitops
