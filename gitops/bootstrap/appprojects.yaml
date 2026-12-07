@@ -97,44 +97,6 @@ spec:
     - group: "monitoring.coreos.com"
       kind: PrometheusRule
 ---
-apiVersion: argoproj.io/v1alpha1
-kind: AppProject
-metadata:
-  name: kaas-sbx-tenants-a
-  namespace: openshift-gitops
-spec:
-  description: Tenant A topics and users
-  sourceRepos:
-    - https://github.com/gennady73/kaas-project.git
-  destinations:
-    - server: https://kubernetes.default.svc
-      namespace: kaas-kafka
-  clusterResourceWhitelist: []
-  namespaceResourceWhitelist:
-    - group: "kafka.strimzi.io"
-      kind: KafkaTopic
-    - group: "kafka.strimzi.io"
-      kind: KafkaUser
----
-apiVersion: argoproj.io/v1alpha1
-kind: AppProject
-metadata:
-  name: kaas-sbx-tenants-b
-  namespace: openshift-gitops
-spec:
-  description: Tenant B topics and users
-  sourceRepos:
-    - https://github.com/gennady73/kaas-project.git
-  destinations:
-    - server: https://kubernetes.default.svc
-      namespace: kaas-kafka
-  clusterResourceWhitelist: []
-  namespaceResourceWhitelist:
-    - group: "kafka.strimzi.io"
-      kind: KafkaTopic
-    - group: "kafka.strimzi.io"
-      kind: KafkaUser
----
 # Shared by every Application that the kaas-sbx-tenants ApplicationSet creates.
 # For an emergency stop of automatic syncs, add a deny sync window: see gitops/README.md.
 apiVersion: argoproj.io/v1alpha1
