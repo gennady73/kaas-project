@@ -67,6 +67,14 @@ spec:
       value: 'false'
     - name: APICURIO_AUTH_AUTHENTICATED_READ_ACCESS_ENABLED
       value: 'false'
+    # HTTPS on 8443 for clients inside the cluster, with the service CA certificate of Service
+    # kaas-c5-registry-app-tls (below). Port 8080 stays plain HTTP for the edge Route.
+    - name: QUARKUS_HTTP_SSL_PORT
+      value: '8443'
+    - name: QUARKUS_HTTP_SSL_CERTIFICATE_FILES
+      value: /etc/registry-tls/tls.crt
+    - name: QUARKUS_HTTP_SSL_CERTIFICATE_KEY_FILES
+      value: /etc/registry-tls/tls.key
     podTemplateSpec:
       spec:
         automountServiceAccountToken: false
@@ -93,10 +101,17 @@ spec:
           - name: pg-ca
             mountPath: /etc/postgres-ca
             readOnly: true
+          - name: registry-tls
+            mountPath: /etc/registry-tls
+            readOnly: true
         volumes:
         - name: pg-ca
           configMap:
             name: registry-db-ca
+        - name: registry-tls
+          secret:
+            secretName: kaas-c5-registry-app-tls
+            defaultMode: 288
       metadata:
         annotations:
           kaas.example.com/realm-ready: '2026-11-29'
@@ -180,6 +195,28 @@ spec:
   consolePlugin:
     enabled: false
 ---
+# In-cluster HTTPS address of the Registry API: https://kaas-c5-registry-app-tls.kaas-c5-registry.svc:8443.
+# OpenShift's service CA issues the certificate into Secret kaas-c5-registry-app-tls and renews it.
+# Clients trust the service CA through a ConfigMap with service.beta.openshift.io/inject-cabundle.
+apiVersion: v1
+kind: Service
+metadata:
+  name: kaas-c5-registry-app-tls
+  namespace: kaas-c5-registry
+  annotations:
+    service.beta.openshift.io/serving-cert-secret-name: kaas-c5-registry-app-tls
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/instance: kaas-c5-registry
+    app.kubernetes.io/component: app
+    app.kubernetes.io/name: apicurio-registry
+  ports:
+  - name: https
+    port: 8443
+    targetPort: 8443
+    protocol: TCP
+---
 apiVersion: route.openshift.io/v1
 kind: Route
 metadata:
@@ -234,6 +271,17 @@ spec:
           kaas.c5/client: 'true'
     ports:
     - port: 8080
+      protocol: TCP
+  # The Orders/Warehouse example in kaas-demo, over HTTPS only.
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: kaas-demo
+      podSelector:
+        matchLabels:
+          kaas.example.com/application: orders-warehouse
+    ports:
+    - port: 8443
       protocol: TCP
 ---
 apiVersion: networking.k8s.io/v1

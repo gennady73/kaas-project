@@ -1,0 +1,40 @@
+# Network access and CA trust of the Orders/Warehouse example in kaas-demo, applied by hand:
+#   oc apply -f examples/orders-warehouse/deploy/network.yaml
+# Kafka (9093) and DNS come from the client NetworkPolicy of the r2 client label. This file adds only the
+# Registry, over HTTPS to its in-cluster Service. It replaces the hand-made policy kaas-orders-warehouse-route,
+# which allowed the public route through fixed load balancer addresses.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: kaas-orders-warehouse-registry
+  namespace: kaas-demo
+spec:
+  podSelector:
+    matchLabels:
+      kaas.example.com/application: orders-warehouse
+      kaas.example.com/tenant: kaas-sbx-a
+  policyTypes:
+  - Egress
+  egress:
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: kaas-c5-registry
+      podSelector:
+        matchLabels:
+          app.kubernetes.io/instance: kaas-c5-registry
+          app.kubernetes.io/component: app
+    ports:
+    - port: 8443
+      protocol: TCP
+---
+# OpenShift's service CA, injected by the service CA operator under key service-ca.crt. The Job mounts it as
+# the only CA the client trusts for the Registry.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kaas-orders-warehouse-service-ca
+  namespace: kaas-demo
+  annotations:
+    service.beta.openshift.io/inject-cabundle: 'true'
+data: {}

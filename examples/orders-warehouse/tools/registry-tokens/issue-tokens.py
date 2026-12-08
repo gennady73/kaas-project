@@ -73,6 +73,8 @@ def main():
     global public
     here=Path(__file__).resolve().parent
     plan=json.loads((here/'delivery-plan.disabled.json').read_text())
+    # The route CA is only for this tool's own login and readback from a workstation. The Job trusts the
+    # cluster's service CA instead (ConfigMap kaas-orders-warehouse-service-ca, deploy/network.yaml).
     ca=(here/'registry-route-ca.pem').read_bytes()
     if hashlib.sha256(ca).hexdigest()!=plan['registry_ca_sha256']:raise RuntimeError('ca_pin_mismatch')
     public=ssl.create_default_context(cafile=str(here/'registry-route-ca.pem'))
@@ -81,9 +83,6 @@ def main():
     for name in names:
         if oc(['get','secret',name,'-n','kaas-demo','-o','json'],absent_ok=True) is not None:
             raise RuntimeError('delivery_secret_exists_stop_no_overwrite')
-    cmname='kaas-orders-warehouse-registry-ca'
-    cm=oc(['get','configmap',cmname,'-n','kaas-demo','-o','json'],absent_ok=True)
-    if cm is not None and cm.get('data',{}).get('ca.crt')!=ca.decode():raise RuntimeError('ca_configmap_collision')
     secret=oc(['get','secret','kaas-c5-realm-bootstrap','-n','keycloak','-o','json'])
     password=base64.b64decode(secret['data']['c5-reader-password']).decode();secret=None
     tokens=[]
@@ -99,8 +98,6 @@ def main():
             if actual!=plan['schema_canonical_sha256']:raise RuntimeError('schema_pin_mismatch')
             tokens.append((role,token,int(claims['exp'])))
         if min(exp-time.time() for _,_,exp in tokens)<240:raise RuntimeError('token_remaining_validity_insufficient')
-        if cm is None:
-            oc(['create','-f','-','-o','json'],json.dumps({'apiVersion':'v1','kind':'ConfigMap','metadata':{'name':cmname,'namespace':'kaas-demo'},'immutable':True,'data':{'ca.crt':ca.decode()}}).encode())
         receipts=[]
         for (role,token,exp),name in zip(tokens,names):
             obj={'apiVersion':'v1','kind':'Secret','metadata':{'name':name,'namespace':'kaas-demo','annotations':{'kaas.example.com/token-expires-unix':str(exp)}},'type':'Opaque','stringData':{'token':token}}

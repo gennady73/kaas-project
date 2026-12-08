@@ -1,0 +1,34 @@
+# In-cluster build of the example image. Binary source: the client uploads this folder, nothing is fetched
+# from Git. Output goes to a tag of ImageStream kaas-orders-warehouse; the Job pins the resulting digest.
+# oc apply -f examples/orders-warehouse/deploy/build.yaml
+# oc start-build kaas-orders-warehouse -n kaas-demo --from-dir=examples/orders-warehouse --follow
+apiVersion: build.openshift.io/v1
+kind: BuildConfig
+metadata:
+  name: kaas-orders-warehouse
+  namespace: kaas-demo
+spec:
+  runPolicy: Serial
+  triggers: []
+  completionDeadlineSeconds: 1200
+  source:
+    type: Binary
+    binary: {}
+  strategy:
+    type: Docker
+    dockerStrategy:
+      dockerfilePath: Dockerfile
+  resources:
+    requests:
+      cpu: 500m
+      memory: 1Gi
+    limits:
+      cpu: '2'
+      memory: 3Gi
+  output:
+    to:
+      kind: ImageStreamTag
+      name: kaas-orders-warehouse:latest-build
+  nodeSelector:
+    kubernetes.io/os: linux
+    kubernetes.io/arch: amd64

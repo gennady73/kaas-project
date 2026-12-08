@@ -10,9 +10,11 @@ Orders publishes `OrderCreated` and Warehouse processes it. Both run as two role
 | `order-created-v1.avsc` | Schema v1 (published as `orders-warehouse-sandbox/order-created/1`) |
 | `deploy/config-tenant-a.json` | Runtime configuration (disabled by default) |
 | `deploy/job-tenant-a.yaml` | Arming and runtime ConfigMaps plus the Job. Replace `RUN_ID` throughout. |
+| `deploy/network.yaml` | NetworkPolicy to the Registry's in-cluster HTTPS Service, and the service CA ConfigMap the client trusts |
+| `deploy/build.yaml` | BuildConfig for the image, built in the cluster from this folder |
 | `deploy/registry-v1-publication.json` | Registry API calls that published v1 (already done) |
-| `tools/registry-tokens/` | Issues the two short-lived Registry reader tokens |
-| `Dockerfile` | Runtime image |
+| `tools/registry-tokens/` | Issues the two short-lived Registry reader tokens (run from a workstation) |
+| `Dockerfile` | Two stages: vet, test and build on UBI 9, then the runtime image |
 | `result/demo-20261204-1844/` | The reference run: journal, 4 receipts, hashes. See [below](#the-reference-run). |
 
 ## What it does
@@ -26,6 +28,7 @@ It refuses to start unless the consumer group is empty and fully caught up, and 
 
 ## Run it once (roles)
 
+0. **Platform, once:** `oc apply -f deploy/network.yaml`. The Registry side (Service `kaas-c5-registry-app-tls` on port 8443 and its ingress rule) comes with the `kaas-c5-registry` Application.
 1. **Platform:** check readiness. Kafka and the users are Ready, and `kaas-sbx-a-events-group` is Empty with committed = end offset. Note that end offset.
 2. **Platform:** delete the expired token Secrets, then run `tools/registry-tokens/issue-tokens.py --deliver --authority <ref>`.
 3. **Developers:** pick `RUN_ID` (`demo-YYYYMMDD-HHMM`). In `deploy/job-tenant-a.yaml`, set the arming `enabled` value to `'true'`. In the runtime JSON, set `execution_enabled`, `authority`, `run_id`, the baseline offsets, `readiness_utc` (within 2 minutes of the start) and `exclusive_topic_and_group_approved`. Add `-execute` to the args. Apply it; the Job is created suspended.
@@ -33,14 +36,14 @@ It refuses to start unless the consumer group is empty and fully caught up, and 
 5. **Operations:** confirm the Job Completed with `KAAS_CLIENT_EXIT 0`, committed = start + 4, and lag 0. Copy the evidence from the log into `result/<RUN_ID>/`.
 6. **Platform:** suspend the Job again. The tokens expire on their own.
 
-**Known limit of the sandbox setup.** The example reaches the Registry through its public route, and the
-NetworkPolicy `kaas-orders-warehouse-route` in `kaas-demo` (created by hand, not in this repository) allows that
-only to two fixed load balancer addresses. Those addresses can change when the sandbox restarts; the client then
-stops with `STOP registry_transport` before it connects to Kafka. On 7 December 2026 the addresses were updated
-by hand and the run passed with the delivered Kafka Secrets. A lasting fix has the client call the Registry's
-Service inside the cluster over TLS, which needs a change to the fixed Registry address in `main.go`, a rebuilt
-image, and both NetworkPolicies in this repository. If the group has fallen behind because other clients wrote
-to the topic, reset it to the latest offset with the tenant consumer's own credentials before step 1.
+**Registry access.** The client calls the Registry inside the cluster at
+`https://kaas-c5-registry-app-tls.kaas-c5-registry.svc:8443/apis/registry/v3` and trusts only OpenShift's service
+CA, read from ConfigMap `kaas-orders-warehouse-service-ca` (`registry_ca_file` is required). The Registry's
+certificate is issued and renewed by the service CA. Nothing depends on the public route or on load balancer
+addresses any more; the hand-made NetworkPolicy `kaas-orders-warehouse-route` was removed on 8 December 2026.
+The token tool still logs in through the public Keycloak and Registry addresses, because it runs from a
+workstation. If the group has fallen behind because other clients wrote to the topic, reset it to the latest
+offset with the tenant consumer's own credentials before step 1.
 
 ## The reference run
 
@@ -54,4 +57,4 @@ to the topic, reset it to the latest offset with the tenant consumer's own crede
 
 The hashes show the files were not edited after the run. Credentials never appear in it. When a new run replaces the reference, copy it in with its hashes and update the link in the Files table.
 
-The last image built is `image-registry.openshift-image-registry.svc:5000/kaas-demo/kaas-orders-warehouse@sha256:08dac328…83f5`. It produces order IDs `DEMO-a-<n>`. The current `main.go` produces `DEMO-<tenant>-<runId>-<n>`, so rebuild the image to get the new format.
+The current image is `image-registry.openshift-image-registry.svc:5000/kaas-demo/kaas-orders-warehouse@sha256:43043180df3188bbee2d227d28c69aa58a6a10a96b9f1c76ddaee1657b729ac4` (tag `registry-tls-20261208`, built 8 December 2026 by `deploy/build.yaml`; binary SHA-256 `09d0b512…4758`). It produces order IDs `DEMO-<tenant>-<runId>-<n>`. The previous image, `sha256:08dac328512fd6547578ff4ec92c0face4e9363b765f144ed00082cce03883f5` (tag `ow-live01-fix1-20261204`, public route), is kept for rollback; it only works with the old `registry_api` and the route CA.

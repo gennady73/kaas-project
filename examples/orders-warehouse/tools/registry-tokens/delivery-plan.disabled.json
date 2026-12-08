@@ -17,7 +17,7 @@
     "kaas-demo/kaas-orders-warehouse-orders-registry-token",
     "kaas-demo/kaas-orders-warehouse-warehouse-registry-token"
   ],
-  "ca_configmap_reference": "kaas-demo/kaas-orders-warehouse-registry-ca",
+  "ca_configmap_reference": "kaas-demo/kaas-orders-warehouse-service-ca (service CA, deploy/network.yaml)",
   "lifecycle": "Create only fixed names after later explicit delivery authority. Stop on collisions; no automatic overwrite/rotation/delete. Expired/partial delivery requires reconciliation and separately authorized refresh.",
   "no_tokens_in_files_logs_or_git": true,
   "helper_behavioral_validation": "NOT_RUN; existing PKCE functions reused; new delivery orchestration not executed"
