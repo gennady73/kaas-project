@@ -42,8 +42,15 @@ CA, read from ConfigMap `kaas-orders-warehouse-service-ca` (`registry_ca_file` i
 certificate is issued and renewed by the service CA. Nothing depends on the public route or on load balancer
 addresses any more; the hand-made NetworkPolicy `kaas-orders-warehouse-route` was removed on 8 December 2026.
 The token tool still logs in through the public Keycloak and Registry addresses, because it runs from a
-workstation. If the group has fallen behind because other clients wrote to the topic, reset it to the latest
+workstation (on Windows, check out with LF line endings: the route CA file is pinned by its hash; the
+repository's `.gitattributes` sees to that). If the group has fallen behind because other clients wrote to the topic, reset it to the latest
 offset with the tenant consumer's own credentials before step 1.
+
+**Verified on 8 December 2026** (run `a-tls-20261208-184700`, image `sha256:43043180…9ac4`): both roles resolved
+schema v1 from the in-cluster address with only the service CA trusted, 4 events were acknowledged, 4 receipts
+stored and 4 offsets committed (112020 to 112024), `journey_reconciled` with 0 missing, `KAAS_CLIENT_EXIT 0`.
+The group then showed no members and lag 0, and the Job was suspended again. The hand-made route policy had
+been deleted before the run.
 
 ## The reference run
 

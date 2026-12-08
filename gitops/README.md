@@ -113,7 +113,14 @@ A merged tenant change in `auto` mode lands in roughly two to six minutes: the A
 three minutes and Argo CD refreshes on a similar cycle.
 
 The block is shown in the Argo CD console (a "Sync Window: Deny" badge) and in the application-controller log,
-not as a condition on the Application. A manual Sync during a freeze was not exercised in this test.
+not as a condition on the Application.
+
+### Manual Sync during a freeze (8 December 2026)
+
+Freeze set at 18:34:04 UTC with the command above. A manual Sync of `kaas-sbx-tenants-b` to its current revision
+started at 18:34:39 and finished at 18:34:43: `Succeeded`, Synced and Healthy, no object replaced (same UIDs).
+The window has `manualSync: true`, so a fix can still be applied by hand. The controller logged "Sync prevented
+by sync window" for the application's automatic path right after. The freeze was removed at 18:35:07.
 
 ### Migration of tenants A and B (done)
 

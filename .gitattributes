@@ -1,0 +1,2 @@
+# Pinned by hash (tools/registry-tokens/delivery-plan.disabled.json): never convert line endings on checkout.
+*.pem text eol=lf
