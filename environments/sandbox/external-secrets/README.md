@@ -74,8 +74,7 @@ Operator recreates it within a second).
    `oc annotate externalsecret kaas-sbx-a-producer-kafka -n kaas-demo force-sync=$(date +%s) --overwrite`
 3. Restart clients that read the password only at start.
 
-A hand-copied Secret is not updated by this. After the rotation tests, the old hand-copied `kaas-sbx-a-producer`
-and `kaas-sbx-b-consumer` in `kaas-demo` hold passwords that no longer work; clients must mount the delivered
+A hand-copied Secret would not be updated by this, so clients must mount the delivered
 `<user>-kafka` Secrets.
 
 ## New tenants
@@ -85,5 +84,17 @@ and lists the folder in the tenant's kustomization, so the tenant's Argo CD Appl
 namespace, bootstrap address and CA Secret name come from `tenants/defaults.json`. Argo CD's access to the
 delivery kinds in `kaas-demo` comes from `gitops/bootstrap/tenant-delivery-access.yaml`.
 
-The delivered Secrets use new names (`<user>-kafka`). The Orders and Warehouse example mounts them. The older
-hand-copied Secrets in `kaas-demo` are left untouched; two of them are stale since the rotation tests.
+The delivered Secrets use new names (`<user>-kafka`). The Orders and Warehouse example (tenant A) and tenant B's
+client checks mount them. No hand-copied tenant user Secret is left in `kaas-demo`: the four copies
+(`kaas-sbx-a-producer`, `kaas-sbx-a-consumer`, `kaas-sbx-b-producer`, `kaas-sbx-b-consumer`, two of them with
+passwords that stopped working at the rotation tests) were deleted on 7 December 2026.
+
+### Tenant B on the delivered Secrets only (8 December 2026)
+
+| Check | Result |
+|---|---|
+| Tenant user Secrets in `kaas-demo` | Only the four delivered ones, each owned by its ExternalSecret (`SecretSynced`) |
+| Workloads that reference a hand-copied tenant Secret | None running. Two finished tenant A Jobs from 4 December (`kaas-orders-warehouse-a-owfix1`, `kaas-orders-warehouse-demo-20261204-1844`) still name the deleted copies in their specs; they never start again |
+| Tenant B clients | Job `kaas-sbx-b-rotation-check-202459` (7 December) and the check below mount only `kaas-sbx-b-*-kafka` |
+| Login with `kaas-sbx-b-producer-kafka` and `kaas-sbx-b-consumer-kafka` | Both authenticated and listed 3 brokers, no authentication error |
+| `kaas-sbx-b-events-group` | No active members, committed offset = end offset, lag 0. Nothing was written or committed by the check |
