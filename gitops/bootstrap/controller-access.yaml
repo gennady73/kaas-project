@@ -26,7 +26,7 @@ subjects:
     name: openshift-gitops-argocd-application-controller
     namespace: openshift-gitops
 ---
-# Create is allowed for any name; update and patch only for the broker metrics PodMonitor.
+# Create is allowed for any name; update and patch only for the two PodMonitors of kaas-demo-observability.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
@@ -38,7 +38,7 @@ rules:
     verbs: ["create"]
   - apiGroups: ["monitoring.coreos.com"]
     resources: ["podmonitors"]
-    resourceNames: ["kaas-dev-broker-metrics"]
+    resourceNames: ["kaas-dev-broker-metrics", "kaas-dev-kafka-exporter"]
     verbs: ["update", "patch"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
