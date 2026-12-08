@@ -17,7 +17,7 @@ spec:
     namespace: kafka-operator
   source:
     repoURL: https://github.com/gennady73/kaas-project.git
-    targetRevision: e2001a8cf8649ec3050ed3ad1f1a99b9eeb217ad
+    targetRevision: 6b9fb8f1e7ec6a818d65090925cc2a1b988f81b2
     path: environments/sandbox/operators/streams
   syncPolicy:
     syncOptions:
@@ -35,7 +35,7 @@ spec:
     namespace: kaas-c5-registry
   source:
     repoURL: https://github.com/gennady73/kaas-project.git
-    targetRevision: e2001a8cf8649ec3050ed3ad1f1a99b9eeb217ad
+    targetRevision: 6b9fb8f1e7ec6a818d65090925cc2a1b988f81b2
     path: environments/sandbox/operators/apicurio-registry
   syncPolicy:
     syncOptions:
