@@ -14,7 +14,7 @@ spec:
     namespace: kaas-kafka
   source:
     repoURL: https://github.com/gennady73/kaas-project.git
-    targetRevision: 4d392eda773795d350bf14c1982ed0bd2eb0e519
+    targetRevision: 6b9fb8f1e7ec6a818d65090925cc2a1b988f81b2
     path: environments/sandbox/kafka
   syncPolicy:
     syncOptions:
@@ -32,7 +32,7 @@ spec:
     namespace: kaas-c5-registry
   source:
     repoURL: https://github.com/gennady73/kaas-project.git
-    targetRevision: f3b6c8257f8e4ffbfa0befbbd2e0aeaab7b7a8c9
+    targetRevision: 6b9fb8f1e7ec6a818d65090925cc2a1b988f81b2
     path: environments/sandbox/registry/postgres
   ignoreDifferences:
     - group: ""
@@ -58,7 +58,7 @@ spec:
     namespace: kaas-c5-registry
   source:
     repoURL: https://github.com/gennady73/kaas-project.git
-    targetRevision: f3b6c8257f8e4ffbfa0befbbd2e0aeaab7b7a8c9
+    targetRevision: 6b9fb8f1e7ec6a818d65090925cc2a1b988f81b2
     path: environments/sandbox/registry/application
   syncPolicy:
     syncOptions:
@@ -76,7 +76,7 @@ spec:
     namespace: kaas-kafka
   source:
     repoURL: https://github.com/gennady73/kaas-project.git
-    targetRevision: f3b6c8257f8e4ffbfa0befbbd2e0aeaab7b7a8c9
+    targetRevision: 6b9fb8f1e7ec6a818d65090925cc2a1b988f81b2
     path: environments/sandbox/monitoring/collection
   syncPolicy:
     syncOptions:
@@ -94,7 +94,7 @@ spec:
     namespace: kaas-kafka
   source:
     repoURL: https://github.com/gennady73/kaas-project.git
-    targetRevision: 128eb1557e4e0cb51062018d92e7caa74feca93d
+    targetRevision: 6b9fb8f1e7ec6a818d65090925cc2a1b988f81b2
     path: environments/sandbox/monitoring/recording-rules
   syncPolicy:
     syncOptions:

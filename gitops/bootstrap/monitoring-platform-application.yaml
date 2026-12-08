@@ -18,7 +18,7 @@ spec:
     namespace: openshift-monitoring
   source:
     repoURL: https://github.com/gennady73/kaas-project.git
-    targetRevision: c6c979a0692dfc3ec7966167508cfd849d99f92d
+    targetRevision: 6b9fb8f1e7ec6a818d65090925cc2a1b988f81b2
     path: environments/sandbox/monitoring/platform
   syncPolicy:
     syncOptions:
