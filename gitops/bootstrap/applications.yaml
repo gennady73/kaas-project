@@ -58,7 +58,7 @@ spec:
     namespace: kaas-c5-registry
   source:
     repoURL: https://github.com/gennady73/kaas-project.git
-    targetRevision: 6b9fb8f1e7ec6a818d65090925cc2a1b988f81b2
+    targetRevision: edaea40aed33c9ba6ee697327e815ba6576745a2
     path: environments/sandbox/registry/application
   syncPolicy:
     syncOptions:
