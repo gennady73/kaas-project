@@ -63,8 +63,23 @@ Operator 1.3.0 from `redhat-operators`, channel `stable-v1`.
 | Consumer group permission with a delivered Secret | Tenant A's consumer reset the offsets of its own group using only `kaas-sbx-a-consumer-kafka` |
 | Orders and Warehouse example with delivered Secrets | Completed: schema resolved, 4 events produced, consumed, stored and committed, no authentication or TLS error |
 
-Not verified yet: the store's behaviour while a source Secret is missing for longer than a moment (the User
-Operator recreates it within a second).
+### Source Secret missing for 5 minutes (8 December 2026)
+
+A throwaway user `kaas-outage-test` (no ACLs) with its own store and an ExternalSecret refreshing every minute was
+used, so that no tenant was touched. The User Operator recreates a deleted user Secret within a second, so its
+reconciliation was paused (`strimzi.io/pause-reconciliation`) and the source Secret deleted from 18:36:05 to
+18:41:19 UTC. All test objects were deleted afterwards.
+
+| Check | Result |
+|---|---|
+| SecretStore | Stayed `Valid` throughout: the store only checks that it can reach the API |
+| ExternalSecret | `SecretSyncedError` ("could not get secret data from provider", event `UpdateFailed`: secret not found) from the first refresh after the deletion, 18:36:44; 9 failed attempts until 18:40:59 |
+| Delivered Secret | Kept as it was: same UID, same resource version, same password. A client keeps working with it as long as Kafka still accepts that password |
+| After the source came back (new password, 18:41:19) | No change for about 4 minutes, because the controller backs off after repeated errors. At 18:45:15 the ExternalSecret was `SecretSynced` again by itself and the delivered Secret held the new password (same UID, updated in place) |
+
+So a missing source does not break clients that already run, and delivery recovers without a hand step, but a
+few minutes later than the refresh interval suggests. After a long outage, force the refresh as in the
+rotation procedure below.
 
 ## Rotating a password
 

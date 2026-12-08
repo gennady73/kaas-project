@@ -74,7 +74,8 @@ Keycloak initial admin, and the TLS Secrets issued by OpenShift's service CA.
 
 The Orders and Warehouse example is not self-contained. Its Job uses a ServiceAccount (`kaas-r2-harness`) and a
 storage claim (`kaas-r2-native-evidence`) left over from earlier tests, an image that exists only in the
-sandbox's internal registry, and a NetworkPolicy with fixed load balancer addresses. It needs its own clean-up
+sandbox's internal registry (built by `deploy/build.yaml` since 8 December), and, until 8 December, a NetworkPolicy with
+fixed load balancer addresses (replaced by `deploy/network.yaml`). It needs its own clean-up
 before it can be part of a bootstrap.
 
 ## Leftovers

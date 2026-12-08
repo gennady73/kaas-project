@@ -13,13 +13,13 @@ file free of these values.
 | Git repository address | `https://github.com/gennady73/kaas-project.git` | `gitops/bootstrap/applications.yaml`, `appprojects.yaml`, `operator-applications.yaml`, `monitoring-platform-application.yaml`, `tenants-applicationset.yaml` |
 | Operator catalog source | `redhat-operators` | The three Subscriptions under `environments/sandbox/` |
 | Argo CD namespace | `openshift-gitops` | Every file under `gitops/bootstrap/` |
-| Load balancer addresses for the example | Two fixed IPs | A NetworkPolicy that exists only on the cluster |
+| Registry address used by the example | `kaas-c5-registry-app-tls.kaas-c5-registry.svc:8443` (in the cluster; no load balancer address since 8 December 2026) | `examples/orders-warehouse/main.go` (fixed in code), `deploy/config-tenant-a.json`, `deploy/job-tenant-a.yaml` |
 | Request check runner | GitHub repository and credential | `validation/request-check/runner/scale-set-values.yaml` |
 
 Order of work:
 
 1. Introduce `environments/<cluster>/settings` with the values above, and make the Registry, Kafka and Argo CD
    files take them from there.
-2. Make the example read the Registry address from its configuration instead of the code, and reach the
-   Registry inside the cluster so that no load balancer address is needed.
+2. Make the example read the Registry address from its configuration instead of the code. (It already reaches
+   the Registry inside the cluster, so no load balancer address is needed.)
 3. Add a second environment folder for a rehearsal cluster and install from it.
