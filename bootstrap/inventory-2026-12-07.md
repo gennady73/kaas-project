@@ -4,7 +4,8 @@ A read-only comparison of the sandbox (OpenShift 4.21.42) with this repository a
 older `kaas-demo` repository. It answers one question: what does the platform depend on that this repository
 does not define yet? Nothing on the cluster was changed, and no Secret value was read.
 
-Since the inventory, the operator installs, three namespaces and three controller Roles were added to this
+Update 8 December 2026: nothing on the platform reads from the older repositories any more; the realm import
+was copied here. Since the inventory, the operator installs, three namespaces and three controller Roles were added to this
 repository (`environments/sandbox/operators/`, `gitops/bootstrap/namespaces.yaml`,
 `gitops/bootstrap/controller-access.yaml`). The tables show the state after that change.
 
@@ -36,8 +37,8 @@ repository (`environments/sandbox/operators/`, `gitops/bootstrap/namespaces.yaml
 | Object | Defined | Needed |
 |---|---|---|
 | Five platform Applications, the tenant ApplicationSet and their projects | Here | Yes |
-| Applications `kaas-demo-operator`, `kaas-c5-operator` and project `kaas-demo` | Here; the live objects were switched to this repository on 7 December | Yes |
-| Application and project `kaas-demo-monitoring-platform` | Here since the correction below; the live objects still read from `kaas-demo` until the file is applied. It manages the two user workload monitoring ConfigMaps. An earlier version of this line said it renders nothing, which was wrong | Yes on a bare cluster; owned by the platform team on a prepared cluster |
+| Applications `kaas-demo-operator`, `kaas-c5-operator` and project `kaas-demo` | Here; the live objects read this repository since 7 December | Yes |
+| Application and project `kaas-demo-monitoring-platform` | Here; the live objects read this repository since 7 December. It manages the two user workload monitoring ConfigMaps. An earlier version of this line said it renders nothing, which was wrong | Yes on a bare cluster; owned by the platform team on a prepared cluster |
 | Access settings of the Argo CD instance and the group `kaas-sandbox-argocd-admins` | Cluster only | Yes, owned by the platform team on a prepared cluster |
 | Controller Roles for Kafka, the broker PodMonitor and the Registry | Here | Yes |
 | Controller Roles for alert rules and credential delivery | Here | Yes |
@@ -51,7 +52,7 @@ air-gapped network will need a read-only deploy token.
 |---|---|---|---|
 | Keycloak instance, its Service and Route | `keycloak` | Cluster only | |
 | PostgreSQL for Keycloak (Deployment, Service, PVC) | `keycloak` | Cluster only | |
-| Realm import `kaas-c5-poc` | `keycloak` | `kaas-demo` | A realm import creates the realm once; later changes are not applied |
+| Realm import `kaas-c5-poc` | `keycloak` | Here, `environments/sandbox/keycloak/` (copied from the older repository on 8 December), applied by hand | A realm import creates the realm once; later changes are not applied |
 | `cluster-monitoring-config` with user workload monitoring on | `openshift-monitoring` | Here, `environments/sandbox/monitoring/platform` | Owned by the platform team on a prepared cluster |
 | `user-workload-monitoring-config` (24h retention, storage) | `openshift-user-workload-monitoring` | Here, same folder | Same |
 | Alertmanager configuration | `openshift-monitoring` | Cluster default | No receiver is configured, so alerts notify nobody |

@@ -23,9 +23,9 @@
 | `kaas-dashboard-recordings` | `kaas-dashboard-recordings` | `environments/sandbox/monitoring/recording-rules` |
 | `kaas-sbx-tenants-<x>` (from the ApplicationSet) | `kaas-sbx-tenants` | `environments/sandbox/tenants/<x>` |
 
-The operator installs are defined in `operator-applications.yaml`. Since 7 December 2026 both operator Applications on the sandbox read from this repository, and no project here allows the older `gennady73/kaas-demo` repository any more.
+The operator installs are defined in `operator-applications.yaml`. Since 8 December 2026 every Argo CD Application, AppProject and ApplicationSet on the sandbox reads only from this repository, and no project allows another repository. The Keycloak realm import, the last object whose definition lived elsewhere, is in `environments/sandbox/keycloak/` and is applied by hand.
 
-`monitoring-platform-application.yaml` defines `kaas-demo-monitoring-platform`. It manages the two ConfigMaps under `environments/sandbox/monitoring/platform` that switch user workload monitoring on and set its retention and storage. The broker metrics, the recording rules and the alerts all depend on it. It is for a bare cluster or the sandbox; on a cluster prepared by a platform team those ConfigMaps belong to that team and this file is not applied. Never delete this Application with cascade, because that would switch user workload monitoring off. An earlier version of this page called it empty, which was wrong: the files it reads in `gennady73/kaas-demo` end in `.disabled` but are listed in the kustomization and do render. Until this file is applied on the sandbox, the live Application and its project still read from `gennady73/kaas-demo`.
+`monitoring-platform-application.yaml` defines `kaas-demo-monitoring-platform`. It manages the two ConfigMaps under `environments/sandbox/monitoring/platform` that switch user workload monitoring on and set its retention and storage. The broker metrics, the recording rules and the alerts all depend on it. It is for a bare cluster or the sandbox; on a cluster prepared by a platform team those ConfigMaps belong to that team and this file is not applied. Never delete this Application with cascade, because that would switch user workload monitoring off. On the sandbox the live Application and its project read from this repository.
 
 The sandbox shows a newer streams operator version (3.2.2-9) waiting for approval. The pin stays at 3.2.1-10; do not approve the newer InstallPlan as part of a sync.
 
@@ -40,7 +40,7 @@ oc get applications.argoproj.io -n openshift-gitops \
   -o custom-columns=NAME:.metadata.name,REPO:.spec.source.repoURL,REV:.status.sync.revision,SYNC:.status.sync.status,HEALTH:.status.health.status
 ```
 
-On the current sandbox the applications already match this file. The projects change in two ways: their descriptions are updated, and they stop allowing an older repository that no app uses any more. The four tenant, Kafka and monitoring projects also stop allowing `kaas-demo.git`, which none of their apps use.
+On the current sandbox the applications and projects already match these files.
 
 The first `oc apply` on an object created some other way prints a warning about a missing `last-applied-configuration` annotation. That warning is expected.
 
