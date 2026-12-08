@@ -1,0 +1,192 @@
+# Keycloak realm kaas-c5-poc: the identity provider realm Apicurio Registry trusts (clients c5-registry-api,
+# c5-registry-ui, c5-registry-publisher; roles sr-admin, sr-developer, sr-readonly; four fixture users).
+# Copied on 8 December 2026 from the older demo repository (its first-healthy deployment record). That repository
+# is no longer a source for anything on the platform. One difference from the live object on the sandbox: user
+# c5-denied has a synthetic profile (name, example.invalid email) so that a new import does not stop at Keycloak's
+# profile check. The live realm was imported before that fix; applying this file there changes nothing in the realm.
+# Applied by hand, not by Argo CD: oc apply -f environments/sandbox/keycloak/realm-import.yaml
+# A realm import creates the realm once; later edits here are not applied to an existing realm.
+# Passwords and the publisher client secret come from Secret keycloak/kaas-c5-realm-bootstrap (supplied from
+# outside, see bootstrap/inventory-2026-12-07.md). No secret value is in this file.
+apiVersion: k8s.keycloak.org/v2alpha1
+kind: KeycloakRealmImport
+metadata:
+  name: kaas-c5-poc-import
+  namespace: keycloak
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+  keycloakCRName: keycloak
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: '1'
+      memory: 2Gi
+  placeholders:
+    C5_ADMIN_PASSWORD:
+      secret:
+        name: kaas-c5-realm-bootstrap
+        key: c5-admin-password
+    C5_WRITER_PASSWORD:
+      secret:
+        name: kaas-c5-realm-bootstrap
+        key: c5-writer-password
+    C5_READER_PASSWORD:
+      secret:
+        name: kaas-c5-realm-bootstrap
+        key: c5-reader-password
+    C5_DENIED_PASSWORD:
+      secret:
+        name: kaas-c5-realm-bootstrap
+        key: c5-denied-password
+    C5_PUBLISHER_SECRET:
+      secret:
+        name: kaas-c5-realm-bootstrap
+        key: c5-publisher-secret
+  realm:
+    id: kaas-c5-poc
+    realm: kaas-c5-poc
+    displayName: KaaS C5 isolated registry PoC
+    enabled: true
+    sslRequired: all
+    registrationAllowed: false
+    resetPasswordAllowed: false
+    loginWithEmailAllowed: false
+    duplicateEmailsAllowed: false
+    bruteForceProtected: true
+    accessTokenLifespan: 300
+    roles:
+      realm:
+      - name: sr-admin
+      - name: sr-developer
+      - name: sr-readonly
+    clients:
+    - clientId: c5-registry-api
+      enabled: true
+      protocol: openid-connect
+      bearerOnly: true
+      publicClient: false
+      standardFlowEnabled: false
+      directAccessGrantsEnabled: false
+      serviceAccountsEnabled: false
+      fullScopeAllowed: false
+    - clientId: c5-registry-ui
+      enabled: true
+      protocol: openid-connect
+      publicClient: true
+      standardFlowEnabled: true
+      directAccessGrantsEnabled: false
+      serviceAccountsEnabled: false
+      fullScopeAllowed: false
+      redirectUris:
+      - https://kaas-c5-registry-ui.apps.ocp.rddgh.sandbox3088.opentlc.com/*
+      webOrigins:
+      - https://kaas-c5-registry-ui.apps.ocp.rddgh.sandbox3088.opentlc.com
+      attributes:
+        pkce.code.challenge.method: S256
+        post.logout.redirect.uris: https://kaas-c5-registry-ui.apps.ocp.rddgh.sandbox3088.opentlc.com/*
+      protocolMappers:
+      - name: registry-api-audience
+        protocol: openid-connect
+        protocolMapper: oidc-audience-mapper
+        consentRequired: false
+        config:
+          included.client.audience: c5-registry-api
+          access.token.claim: 'true'
+          id.token.claim: 'false'
+      - name: registry-realm-roles
+        protocol: openid-connect
+        protocolMapper: oidc-usermodel-realm-role-mapper
+        consentRequired: false
+        config:
+          multivalued: 'true'
+          claim.name: realm_access.roles
+          jsonType.label: String
+          access.token.claim: 'true'
+          id.token.claim: 'false'
+          userinfo.token.claim: 'false'
+    - clientId: c5-registry-publisher
+      enabled: true
+      protocol: openid-connect
+      publicClient: false
+      clientAuthenticatorType: client-secret
+      secret: ${C5_PUBLISHER_SECRET}
+      standardFlowEnabled: false
+      directAccessGrantsEnabled: false
+      serviceAccountsEnabled: true
+      fullScopeAllowed: false
+      protocolMappers:
+      - name: registry-api-audience
+        protocol: openid-connect
+        protocolMapper: oidc-audience-mapper
+        consentRequired: false
+        config:
+          included.client.audience: c5-registry-api
+          access.token.claim: 'true'
+          id.token.claim: 'false'
+      - name: registry-realm-roles
+        protocol: openid-connect
+        protocolMapper: oidc-usermodel-realm-role-mapper
+        consentRequired: false
+        config:
+          multivalued: 'true'
+          claim.name: realm_access.roles
+          jsonType.label: String
+          access.token.claim: 'true'
+          id.token.claim: 'false'
+          userinfo.token.claim: 'false'
+    scopeMappings:
+    - client: c5-registry-ui
+      roles:
+      - sr-admin
+      - sr-developer
+      - sr-readonly
+    - client: c5-registry-publisher
+      roles:
+      - sr-developer
+    users:
+    - username: c5-admin
+      enabled: true
+      realmRoles:
+      - sr-admin
+      credentials:
+      - type: password
+        value: ${C5_ADMIN_PASSWORD}
+        temporary: false
+    - username: c5-writer
+      enabled: true
+      realmRoles:
+      - sr-developer
+      credentials:
+      - type: password
+        value: ${C5_WRITER_PASSWORD}
+        temporary: false
+    - username: c5-reader
+      enabled: true
+      realmRoles:
+      - sr-readonly
+      credentials:
+      - type: password
+        value: ${C5_READER_PASSWORD}
+        temporary: false
+    - username: c5-denied
+      enabled: true
+      # Synthetic fixture profile; avoids VERIFY_PROFILE on new realm imports.
+      firstName: C5
+      lastName: Denied
+      email: c5-denied@example.invalid
+      emailVerified: false
+      realmRoles: []
+      credentials:
+      - type: password
+        value: ${C5_DENIED_PASSWORD}
+        temporary: false
+    - username: service-account-c5-registry-publisher
+      enabled: true
+      serviceAccountClientId: c5-registry-publisher
+      realmRoles:
+      - sr-developer
+    adminEventsEnabled: true
+    adminEventsDetailsEnabled: false

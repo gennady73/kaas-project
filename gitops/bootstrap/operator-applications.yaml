@@ -1,8 +1,7 @@
 # Argo CD Applications for the two operator installs. Manual sync only: no automated policy, no prune.
 # Apply with: oc apply -f gitops/bootstrap/operator-applications.yaml, then sync by hand.
 # Both operators use manual InstallPlan approval, so a sync never upgrades an operator by itself.
-# On the sandbox these two Applications already exist and read from gennady73/kaas-demo. Applying this file
-# switches their source to this repository. The manifests are the same, so the sync should change nothing.
+# On the sandbox both Applications read from this repository since 7 December 2026.
 ---
 apiVersion: argoproj.io/v1alpha1
 kind: Application

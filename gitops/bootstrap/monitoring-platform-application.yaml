@@ -4,8 +4,7 @@
 # would delete cluster-monitoring-config and switch user workload monitoring off.
 # Bare cluster or sandbox: apply after appprojects.yaml and sync it before the broker metrics collection.
 # Cluster prepared by a platform team: do not apply this file. Those ConfigMaps belong to that team.
-# On the sandbox this Application already exists and reads from gennady73/kaas-demo. Applying this file
-# switches its source to this repository. The manifests are the same, so the sync should change nothing.
+# On the sandbox this Application reads from this repository since 7 December 2026.
 ---
 apiVersion: argoproj.io/v1alpha1
 kind: Application
