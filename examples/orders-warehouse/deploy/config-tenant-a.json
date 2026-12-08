@@ -11,8 +11,8 @@
   "kafka_ca_file": "/credentials/kafka-ca/ca.crt",
   "producer_password_file": "/credentials/kaas-sbx-a-producer/password",
   "consumer_password_file": "/credentials/kaas-sbx-a-consumer/password",
-  "registry_api": "https://kaas-c5-registry-api.apps.ocp.rddgh.sandbox3088.opentlc.com/apis/registry/v3",
-  "registry_ca_file": "",
+  "registry_api": "https://kaas-c5-registry-app-tls.kaas-c5-registry.svc:8443/apis/registry/v3",
+  "registry_ca_file": "/credentials/registry-ca/ca.crt",
   "orders_registry_token_file": "/credentials/registry-orders/token",
   "warehouse_registry_token_file": "/credentials/registry-warehouse/token",
   "schema": {

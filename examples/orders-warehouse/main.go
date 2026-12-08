@@ -130,15 +130,11 @@ func fetchSchema(ctx context.Context, c Config, tokenPath string) (avro.Schema, 
 	if e != nil {
 		return nil, e
 	}
-	pool, e := x509.SystemCertPool()
-	if e != nil {
-		pool = x509.NewCertPool()
-	}
-	if c.RegistryCA != "" {
-		b, e := os.ReadFile(c.RegistryCA)
-		if e != nil || !pool.AppendCertsFromPEM(b) {
-			return nil, errors.New("registry_ca")
-		}
+	// Trust only the CA in registry_ca_file (the cluster's service CA), not the system roots.
+	pool := x509.NewCertPool()
+	caPEM, e := os.ReadFile(c.RegistryCA)
+	if e != nil || !pool.AppendCertsFromPEM(caPEM) {
+		return nil, errors.New("registry_ca")
 	}
 	transport := &http.Transport{TLSClientConfig: &tls.Config{MinVersion: tls.VersionTLS12, RootCAs: pool}}
 	defer transport.CloseIdleConnections()
@@ -277,8 +273,11 @@ func validate(c Config) error {
 		return errors.New("internal_sandbox_endpoint_required")
 	}
 	u, e := url.Parse(c.Registry)
-	if e != nil || u.Scheme != "https" || u.User != nil || u.RawQuery != "" || u.Fragment != "" || u.Host != "kaas-c5-registry-api.apps.ocp.rddgh.sandbox3088.opentlc.com" || u.Path != "/apis/registry/v3" {
+	if e != nil || u.Scheme != "https" || u.User != nil || u.RawQuery != "" || u.Fragment != "" || u.Host != "kaas-c5-registry-app-tls.kaas-c5-registry.svc:8443" || u.Path != "/apis/registry/v3" {
 		return errors.New("registry_endpoint_allowlist")
+	}
+	if c.RegistryCA == "" {
+		return errors.New("registry_ca_required")
 	}
 	if c.Schema.Group != "orders-warehouse-sandbox" || c.Schema.Artifact != "order-created" || c.Schema.Version != "1" || len(c.Schema.SHA256) != 64 {
 		return errors.New("schema_reference")
