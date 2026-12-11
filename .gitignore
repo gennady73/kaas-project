@@ -1,3 +1,4 @@
 examples/orders-warehouse/orders-warehouse
 *.kubeconfig
 __pycache__/
+.vscode
