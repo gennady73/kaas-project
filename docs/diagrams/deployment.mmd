@@ -1,0 +1,103 @@
+flowchart LR
+  subgraph GH["GitHub: gennady73/kaas-project"]
+    direction TB
+    Repo["main branch<br/>environments/sandbox/*<br/>gitops/bootstrap/*"]
+    Gate["Actions: request-gate<br/>(ubuntu-latest)"]
+    Repo --- Gate
+  end
+
+  subgraph OCP["OpenShift sandbox cluster"]
+    direction LR
+
+    subgraph NSArgo["ns openshift-gitops"]
+      direction TB
+      Argo["Argo CD"]
+      PApps["Platform Applications<br/>kafka, registry, postgres,<br/>observability, recordings<br/>pinned commit, manual sync"]
+      TApps["ApplicationSet kaas-sbx-tenants<br/>one Application per tenant<br/>follows main, auto or manual"]
+      Argo --- PApps
+      Argo --- TApps
+    end
+
+    subgraph NSRun["ns arc-systems / arc-runners"]
+      Runner["Runner scale set<br/>kaas-request-check"]
+    end
+
+    subgraph NSOp["ns kafka-operator"]
+      StreamsOp["Streams for Apache Kafka<br/>operator 3.2.1-10"]
+    end
+
+    subgraph NSKafka["ns kaas-kafka"]
+      direction TB
+      Kafka[("Kafka kaas-dev<br/>3 broker+controller nodes, 20 Gi each<br/>TLS listener 9093, SCRAM-SHA-512<br/>RF 3, min ISR 2")]
+      CRs["KafkaTopic and KafkaUser<br/>per tenant (a, b)"]
+      UserSec["User Secrets<br/>(SCRAM passwords)"]
+      Mon["PodMonitor and<br/>PrometheusRules"]
+      CRs --> Kafka
+      CRs --> UserSec
+    end
+
+    subgraph NSReg["ns kaas-c5-registry"]
+      direction TB
+      RegOp["Apicurio Registry operator"]
+      Reg["Apicurio Registry 3<br/>API route over TLS"]
+      PG[("PostgreSQL<br/>single instance")]
+      RegOp --> Reg
+      Reg --> PG
+    end
+
+    subgraph NSKC["ns keycloak"]
+      KC["Keycloak<br/>realm kaas-c5-poc"]
+    end
+
+    subgraph NSESO["ns external-secrets-operator"]
+      ESO["External Secrets operator"]
+    end
+
+    subgraph NSDemo["ns kaas-demo (tenant clients)"]
+      direction TB
+      Ext["SecretStore + ExternalSecret<br/>per tenant user"]
+      Apps["Producer and consumer apps<br/>(Orders, Warehouse)"]
+      Ext -->|Kafka credentials| Apps
+    end
+
+    subgraph NSUWM["ns openshift-user-workload-monitoring"]
+      Prom["Prometheus and<br/>Alertmanager"]
+    end
+  end
+
+  Repo -->|pull, pinned or main| Argo
+  Gate -->|starts check| Runner
+  Runner -->|smoke and perf Jobs,<br/>status kaas/request-check| Repo
+  PApps -->|applies| Kafka
+  PApps -->|applies| Reg
+  TApps -->|applies| CRs
+  TApps -->|applies| Ext
+  StreamsOp -->|reconciles| Kafka
+  StreamsOp -->|creates topics, users,<br/>ACLs, quotas| CRs
+  UserSec -->|read through SecretStore| ESO
+  ESO -->|writes Secret| Ext
+  Apps <-->|events, TLS 9093| Kafka
+  Apps -.->|schemas| Reg
+  KC -->|OIDC roles| Reg
+  Mon --> Prom
+  Kafka -->|metrics| Prom
+
+  classDef ext fill:#f6f8fa,stroke:#8c959f,color:#24292f
+  classDef ctrl fill:#ddf4ff,stroke:#0969da,color:#0a3069
+  classDef data fill:#dafbe1,stroke:#1a7f37,color:#0f3d1f
+  classDef tenant fill:#fff8c5,stroke:#9a6700,color:#3b2300
+  class Repo,Gate ext
+  class Argo,PApps,TApps,Runner,StreamsOp,RegOp,ESO ctrl
+  class Kafka,Reg,PG,KC,Prom,Mon,UserSec data
+  class CRs,Ext,Apps tenant
+  style GH fill:none,stroke:#8c959f
+  style OCP fill:none,stroke:#24292f,stroke-width:2px
+  style NSArgo fill:none,stroke:#d0d7de,stroke-dasharray:4
+  style NSRun fill:none,stroke:#d0d7de,stroke-dasharray:4
+  style NSOp fill:none,stroke:#d0d7de,stroke-dasharray:4
+  style NSKafka fill:none,stroke:#d0d7de,stroke-dasharray:4
+  style NSReg fill:none,stroke:#d0d7de,stroke-dasharray:4
+  style NSKC fill:none,stroke:#d0d7de,stroke-dasharray:4
+  style NSESO fill:none,stroke:#d0d7de,stroke-dasharray:4
+  style NSDemo fill:none,stroke:#d0d7de,stroke-dasharray:4
+  style NSUWM fill:none,stroke:#d0d7de,stroke-dasharray:4

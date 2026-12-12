@@ -1,0 +1,35 @@
+sequenceDiagram
+  autonumber
+  actor Team as Application team
+  participant GH as GitHub kaas-project
+  participant Run as Request check runner
+  actor Owner as Platform owner
+  participant Argo as Argo CD
+  participant Op as Streams operator
+  participant K as Kafka kaas-dev
+  participant ESO as External Secrets
+  participant App as Tenant apps (kaas-demo)
+
+  Team->>GH: Open request PR (generated tenant files)
+  GH->>Run: request-gate starts request-check
+  Run->>K: Smoke and perf Jobs against the live cluster
+  Run-->>GH: Status kaas/request-check + evidence artifact
+  alt APPROVE
+    Owner->>GH: Review and merge to main
+  else REJECT or INCONCLUSIVE
+    GH-->>Team: Change the request or rerun
+  end
+  GH-->>Argo: Tenant Application sees new main commit
+  alt tenant sync = auto
+    Argo->>K: Apply KafkaTopic / KafkaUser (no prune)
+  else tenant sync = manual
+    Owner->>Argo: Review diff, press Sync
+    Argo->>K: Apply KafkaTopic / KafkaUser (no prune)
+  end
+  Note over Argo: A freeze window holds both modes
+  Op->>K: Create topics, users, ACLs, quotas
+  Op->>K: Write user Secret (SCRAM password)
+  ESO->>K: Read user Secret via tenant SecretStore
+  ESO->>App: Write Secret in kaas-demo
+  Owner->>App: Hand over CA and Registry tokens
+  App->>K: Produce and consume over TLS 9093
